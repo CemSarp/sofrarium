@@ -1,63 +1,133 @@
 <!doctype html>
+<!-- Written by scripts/site/build.py. Do not edit. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sofrarium: help and contact</title>
-<meta name="description" content="A private restaurant journal for iPhone where every visit becomes a ceramic plate. Help and contact.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'">
+<title>Sofrarium: every visit leaves a plate</title>
+<meta name="description" content="A private restaurant journal for iPhone. Write down where you ate, and the evening becomes a ceramic plate you keep.">
+<meta property="og:title" content="Every visit leaves a plate">
+<meta property="og:description" content="A private restaurant journal for iPhone. Write down where you ate, and the evening becomes a ceramic plate you keep.">
+<meta property="og:image" content="https://cemsarp.github.io/sofrarium/share-en.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#faf1df" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#342318" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://cemsarp.github.io/sofrarium/">
+<link rel="alternate" hreflang="en" href="https://cemsarp.github.io/sofrarium/">
+<link rel="alternate" hreflang="tr" href="https://cemsarp.github.io/sofrarium/tr/">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="plate.js">
+<link rel="modulepreload" href="art.js">
+<script type="module" src="page.js"></script>
 </head>
 <body>
-<nav>
-<a class="home" href="index.html"><img src="icon.png" alt="" width="44" height="44">Sofrarium</a>
-<a href="#en">English</a> <a href="#tr" lang="tr">Türkçe</a>
-</nav>
-<section id="en">
+<header class="top">
+<a class="home" href="./"><img src="icon.png" alt="" width="40" height="40">Sofrarium</a>
+<a class="link" href="#help">Help</a>
+<a class="link" href="privacy.html#en">Privacy</a>
+<a href="tr/" lang="tr" hreflang="tr">Türkçe</a>
+<button id="sound" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+</header>
+
+<main>
+<section class="hero">
+<div class="words">
 <h1>Every visit leaves a plate</h1>
-<p>Sofrarium is a private restaurant journal for iPhone. Log where you ate, and the visit becomes a ceramic plate you keep.</p>
-<img class="shot" src="table-en.jpg" width="460" height="1000" alt="The Table screen: seven painted plates on a round cloth, with this week's quests below">
-<h2>Help</h2>
-<h3>How do I move my journal to a new iPhone?</h3>
-<p>Your journal is part of your iPhone backup. Restore the new phone from an iCloud or computer backup, or use Apple's direct transfer when you set it up.</p>
-<h3>I deleted the app. Can I get my journal back?</h3>
-<p>Only from a backup of your iPhone. Nothing is stored anywhere else, so there is no copy to send you.</p>
-<h3>Why does my friend's card look out of date?</h3>
-<p>A card is a snapshot from the day you scanned it. Scan or open their card again to update it.</p>
-<h3>A friend sent me a list. How do I open it?</h3>
-<p>Tap the .rlist file in Messages, Mail or Files and choose Sofrarium. You see what is in it before anything is added.</p>
-<h3>Why do visits in a shared list earn no points?</h3>
-<p>Points come only from your own visits. Imported ones stay marked with your friend's name.</p>
-<h3>How do I change the language?</h3>
-<p>Open Settings in the app and tap Language. The app speaks English and Turkish.</p>
-<h3>How do I turn off sounds?</h3>
-<p>Settings has a switch for sounds and one for vibration.</p>
-<h2>Contact</h2>
-<p>Write to <a href="mailto:cemsarptakim@gmail.com">cemsarptakim@gmail.com</a>. It helps to say which iPhone and iOS version you use.</p>
-<p><a href="privacy.html#en">Privacy policy</a></p>
+<p class="voice">Sofrarium is a private restaurant journal for iPhone. Write down where you ate, and the evening becomes a ceramic plate you keep.</p>
+<div class="act"><a class="button" href="#make">Make a plate</a><span>Coming soon to the App Store</span></div>
+</div>
+<canvas id="table" role="img" aria-label="Seven painted plates on a round cloth. Drag to turn the table"></canvas>
+<div class="said"><p id="memory" aria-live="polite"></p><button id="another" class="quiet" type="button" hidden>Another one</button></div>
 </section>
-<section id="tr" lang="tr">
-<h1>Her ziyaretten bir tabak kalır</h1>
-<p>Sofrarium, iPhone için sana özel bir restoran günlüğü. Nerede yediğini kaydet, ziyaretin saklayacağın bir seramik tabağa dönüşsün.</p>
-<img class="shot" src="table-tr.jpg" width="460" height="1000" alt="Sofra ekranı: yuvarlak örtünün üzerinde yedi boyalı tabak, altında bu haftanın görevleri">
-<h2>Yardım</h2>
-<h3>Günlüğümü yeni iPhone'uma nasıl taşırım?</h3>
-<p>Günlüğün iPhone yedeğinin içindedir. Yeni telefonu iCloud ya da bilgisayar yedeğinden geri yükle veya kurulumda Apple'ın doğrudan aktarımını kullan.</p>
-<h3>Uygulamayı sildim. Günlüğümü geri alabilir miyim?</h3>
-<p>Yalnızca iPhone yedeğinden. Başka hiçbir yerde saklanmadığı için gönderebileceğimiz bir kopya yok.</p>
-<h3>Arkadaşımın kartı neden eski görünüyor?</h3>
-<p>Kart, taradığın günün bir kopyasıdır. Güncellemek için kartını yeniden tara ya da aç.</p>
-<h3>Arkadaşım bana bir liste gönderdi. Nasıl açarım?</h3>
-<p>Mesajlar, Mail ya da Dosyalar'da .rlist dosyasına dokun ve Sofrarium'u seç. Bir şey eklenmeden önce içinde ne olduğunu görürsün.</p>
-<h3>Paylaşılan listedeki ziyaretler neden puan kazandırmıyor?</h3>
-<p>Puan yalnızca kendi ziyaretlerinden gelir. İçe aktarılanlar arkadaşının adıyla işaretli kalır.</p>
-<h3>Dili nasıl değiştiririm?</h3>
-<p>Uygulamada Ayarlar'ı aç ve Dil'e dokun. Uygulama Türkçe ve İngilizce konuşur.</p>
-<h3>Sesleri nasıl kapatırım?</h3>
-<p>Ayarlar'da sesler ve titreşim için birer anahtar var.</p>
-<h2>İletişim</h2>
-<p><a href="mailto:cemsarptakim@gmail.com">cemsarptakim@gmail.com</a> adresine yaz. Hangi iPhone'u ve iOS sürümünü kullandığını söylemen işimizi kolaylaştırır.</p>
-<p><a href="privacy.html#tr">Gizlilik politikası</a></p>
+
+<section class="story">
+<h2>The more you remember, the finer it gets</h2>
+<div class="bench">
+<div class="stand"><canvas id="workshop" role="img" aria-label="A clay plate that is glazed, painted and gilded as you scroll"></canvas>
+<ul id="badges" aria-hidden="true"><li><svg viewBox="0 0 40 40" aria-hidden="true"><path class="shape" d="M20.0 0.0L21.0 0.1L22.1 0.3L23.1 0.7L24.0 1.2L24.8 1.9L25.9 1.8L27.0 1.8L28.0 1.9L29.1 2.2L30.0 2.7L30.9 3.3L31.6 4.0L32.3 4.8L32.8 5.7L33.2 6.8L34.3 7.2L35.2 7.7L36.0 8.4L36.7 9.1L37.3 10.0L37.8 10.9L38.1 12.0L38.2 13.0L38.2 14.1L38.1 15.2L38.8 16.0L39.3 16.9L39.7 17.9L39.9 19.0L40.0 20.0L39.9 21.0L39.7 22.1L39.3 23.1L38.8 24.0L38.1 24.8L38.2 25.9L38.2 27.0L38.1 28.0L37.8 29.1L37.3 30.0L36.7 30.9L36.0 31.6L35.2 32.3L34.3 32.8L33.2 33.2L32.8 34.3L32.3 35.2L31.6 36.0L30.9 36.7L30.0 37.3L29.1 37.8L28.0 38.1L27.0 38.2L25.9 38.2L24.8 38.1L24.0 38.8L23.1 39.3L22.1 39.7L21.0 39.9L20.0 40.0L19.0 39.9L17.9 39.7L16.9 39.3L16.0 38.8L15.2 38.1L14.1 38.2L13.0 38.2L12.0 38.1L10.9 37.8L10.0 37.3L9.1 36.7L8.4 36.0L7.7 35.2L7.2 34.3L6.8 33.2L5.7 32.8L4.8 32.3L4.0 31.6L3.3 30.9L2.7 30.0L2.2 29.1L1.9 28.0L1.8 27.0L1.8 25.9L1.9 24.8L1.2 24.0L0.7 23.1L0.3 22.1L0.1 21.0L0.0 20.0L0.1 19.0L0.3 17.9L0.7 16.9L1.2 16.0L1.9 15.2L1.8 14.1L1.8 13.0L1.9 12.0L2.2 10.9L2.7 10.0L3.3 9.1L4.0 8.4L4.8 7.7L5.7 7.2L6.8 6.8L7.2 5.7L7.7 4.8L8.4 4.0L9.1 3.3L10.0 2.7L10.9 2.2L12.0 1.9L13.0 1.8L14.1 1.8L15.2 1.9L16.0 1.2L16.9 0.7L17.9 0.3L19.0 0.1Z"/><path class="tick" d="M13.5 20.5l4.5 4.5 8.5-9.5"/></svg>Photo</li><li><svg viewBox="0 0 40 40" aria-hidden="true"><path class="shape" d="M20.0 0.0L21.0 0.1L22.1 0.3L23.1 0.7L24.0 1.2L24.8 1.9L25.9 1.8L27.0 1.8L28.0 1.9L29.1 2.2L30.0 2.7L30.9 3.3L31.6 4.0L32.3 4.8L32.8 5.7L33.2 6.8L34.3 7.2L35.2 7.7L36.0 8.4L36.7 9.1L37.3 10.0L37.8 10.9L38.1 12.0L38.2 13.0L38.2 14.1L38.1 15.2L38.8 16.0L39.3 16.9L39.7 17.9L39.9 19.0L40.0 20.0L39.9 21.0L39.7 22.1L39.3 23.1L38.8 24.0L38.1 24.8L38.2 25.9L38.2 27.0L38.1 28.0L37.8 29.1L37.3 30.0L36.7 30.9L36.0 31.6L35.2 32.3L34.3 32.8L33.2 33.2L32.8 34.3L32.3 35.2L31.6 36.0L30.9 36.7L30.0 37.3L29.1 37.8L28.0 38.1L27.0 38.2L25.9 38.2L24.8 38.1L24.0 38.8L23.1 39.3L22.1 39.7L21.0 39.9L20.0 40.0L19.0 39.9L17.9 39.7L16.9 39.3L16.0 38.8L15.2 38.1L14.1 38.2L13.0 38.2L12.0 38.1L10.9 37.8L10.0 37.3L9.1 36.7L8.4 36.0L7.7 35.2L7.2 34.3L6.8 33.2L5.7 32.8L4.8 32.3L4.0 31.6L3.3 30.9L2.7 30.0L2.2 29.1L1.9 28.0L1.8 27.0L1.8 25.9L1.9 24.8L1.2 24.0L0.7 23.1L0.3 22.1L0.1 21.0L0.0 20.0L0.1 19.0L0.3 17.9L0.7 16.9L1.2 16.0L1.9 15.2L1.8 14.1L1.8 13.0L1.9 12.0L2.2 10.9L2.7 10.0L3.3 9.1L4.0 8.4L4.8 7.7L5.7 7.2L6.8 6.8L7.2 5.7L7.7 4.8L8.4 4.0L9.1 3.3L10.0 2.7L10.9 2.2L12.0 1.9L13.0 1.8L14.1 1.8L15.2 1.9L16.0 1.2L16.9 0.7L17.9 0.3L19.0 0.1Z"/><path class="tick" d="M13.5 20.5l4.5 4.5 8.5-9.5"/></svg>Note</li><li><svg viewBox="0 0 40 40" aria-hidden="true"><path class="shape" d="M20.0 0.0L21.0 0.1L22.1 0.3L23.1 0.7L24.0 1.2L24.8 1.9L25.9 1.8L27.0 1.8L28.0 1.9L29.1 2.2L30.0 2.7L30.9 3.3L31.6 4.0L32.3 4.8L32.8 5.7L33.2 6.8L34.3 7.2L35.2 7.7L36.0 8.4L36.7 9.1L37.3 10.0L37.8 10.9L38.1 12.0L38.2 13.0L38.2 14.1L38.1 15.2L38.8 16.0L39.3 16.9L39.7 17.9L39.9 19.0L40.0 20.0L39.9 21.0L39.7 22.1L39.3 23.1L38.8 24.0L38.1 24.8L38.2 25.9L38.2 27.0L38.1 28.0L37.8 29.1L37.3 30.0L36.7 30.9L36.0 31.6L35.2 32.3L34.3 32.8L33.2 33.2L32.8 34.3L32.3 35.2L31.6 36.0L30.9 36.7L30.0 37.3L29.1 37.8L28.0 38.1L27.0 38.2L25.9 38.2L24.8 38.1L24.0 38.8L23.1 39.3L22.1 39.7L21.0 39.9L20.0 40.0L19.0 39.9L17.9 39.7L16.9 39.3L16.0 38.8L15.2 38.1L14.1 38.2L13.0 38.2L12.0 38.1L10.9 37.8L10.0 37.3L9.1 36.7L8.4 36.0L7.7 35.2L7.2 34.3L6.8 33.2L5.7 32.8L4.8 32.3L4.0 31.6L3.3 30.9L2.7 30.0L2.2 29.1L1.9 28.0L1.8 27.0L1.8 25.9L1.9 24.8L1.2 24.0L0.7 23.1L0.3 22.1L0.1 21.0L0.0 20.0L0.1 19.0L0.3 17.9L0.7 16.9L1.2 16.0L1.9 15.2L1.8 14.1L1.8 13.0L1.9 12.0L2.2 10.9L2.7 10.0L3.3 9.1L4.0 8.4L4.8 7.7L5.7 7.2L6.8 6.8L7.2 5.7L7.7 4.8L8.4 4.0L9.1 3.3L10.0 2.7L10.9 2.2L12.0 1.9L13.0 1.8L14.1 1.8L15.2 1.9L16.0 1.2L16.9 0.7L17.9 0.3L19.0 0.1Z"/><path class="tick" d="M13.5 20.5l4.5 4.5 8.5-9.5"/></svg>Dish</li><li><svg viewBox="0 0 40 40" aria-hidden="true"><path class="shape" d="M20.0 0.0L21.0 0.1L22.1 0.3L23.1 0.7L24.0 1.2L24.8 1.9L25.9 1.8L27.0 1.8L28.0 1.9L29.1 2.2L30.0 2.7L30.9 3.3L31.6 4.0L32.3 4.8L32.8 5.7L33.2 6.8L34.3 7.2L35.2 7.7L36.0 8.4L36.7 9.1L37.3 10.0L37.8 10.9L38.1 12.0L38.2 13.0L38.2 14.1L38.1 15.2L38.8 16.0L39.3 16.9L39.7 17.9L39.9 19.0L40.0 20.0L39.9 21.0L39.7 22.1L39.3 23.1L38.8 24.0L38.1 24.8L38.2 25.9L38.2 27.0L38.1 28.0L37.8 29.1L37.3 30.0L36.7 30.9L36.0 31.6L35.2 32.3L34.3 32.8L33.2 33.2L32.8 34.3L32.3 35.2L31.6 36.0L30.9 36.7L30.0 37.3L29.1 37.8L28.0 38.1L27.0 38.2L25.9 38.2L24.8 38.1L24.0 38.8L23.1 39.3L22.1 39.7L21.0 39.9L20.0 40.0L19.0 39.9L17.9 39.7L16.9 39.3L16.0 38.8L15.2 38.1L14.1 38.2L13.0 38.2L12.0 38.1L10.9 37.8L10.0 37.3L9.1 36.7L8.4 36.0L7.7 35.2L7.2 34.3L6.8 33.2L5.7 32.8L4.8 32.3L4.0 31.6L3.3 30.9L2.7 30.0L2.2 29.1L1.9 28.0L1.8 27.0L1.8 25.9L1.9 24.8L1.2 24.0L0.7 23.1L0.3 22.1L0.1 21.0L0.0 20.0L0.1 19.0L0.3 17.9L0.7 16.9L1.2 16.0L1.9 15.2L1.8 14.1L1.8 13.0L1.9 12.0L2.2 10.9L2.7 10.0L3.3 9.1L4.0 8.4L4.8 7.7L5.7 7.2L6.8 6.8L7.2 5.7L7.7 4.8L8.4 4.0L9.1 3.3L10.0 2.7L10.9 2.2L12.0 1.9L13.0 1.8L14.1 1.8L15.2 1.9L16.0 1.2L16.9 0.7L17.9 0.3L19.0 0.1Z"/><path class="tick" d="M13.5 20.5l4.5 4.5 8.5-9.5"/></svg>Scores</li><li><svg viewBox="0 0 40 40" aria-hidden="true"><path class="shape" d="M20.0 0.0L21.0 0.1L22.1 0.3L23.1 0.7L24.0 1.2L24.8 1.9L25.9 1.8L27.0 1.8L28.0 1.9L29.1 2.2L30.0 2.7L30.9 3.3L31.6 4.0L32.3 4.8L32.8 5.7L33.2 6.8L34.3 7.2L35.2 7.7L36.0 8.4L36.7 9.1L37.3 10.0L37.8 10.9L38.1 12.0L38.2 13.0L38.2 14.1L38.1 15.2L38.8 16.0L39.3 16.9L39.7 17.9L39.9 19.0L40.0 20.0L39.9 21.0L39.7 22.1L39.3 23.1L38.8 24.0L38.1 24.8L38.2 25.9L38.2 27.0L38.1 28.0L37.8 29.1L37.3 30.0L36.7 30.9L36.0 31.6L35.2 32.3L34.3 32.8L33.2 33.2L32.8 34.3L32.3 35.2L31.6 36.0L30.9 36.7L30.0 37.3L29.1 37.8L28.0 38.1L27.0 38.2L25.9 38.2L24.8 38.1L24.0 38.8L23.1 39.3L22.1 39.7L21.0 39.9L20.0 40.0L19.0 39.9L17.9 39.7L16.9 39.3L16.0 38.8L15.2 38.1L14.1 38.2L13.0 38.2L12.0 38.1L10.9 37.8L10.0 37.3L9.1 36.7L8.4 36.0L7.7 35.2L7.2 34.3L6.8 33.2L5.7 32.8L4.8 32.3L4.0 31.6L3.3 30.9L2.7 30.0L2.2 29.1L1.9 28.0L1.8 27.0L1.8 25.9L1.9 24.8L1.2 24.0L0.7 23.1L0.3 22.1L0.1 21.0L0.0 20.0L0.1 19.0L0.3 17.9L0.7 16.9L1.2 16.0L1.9 15.2L1.8 14.1L1.8 13.0L1.9 12.0L2.2 10.9L2.7 10.0L3.3 9.1L4.0 8.4L4.8 7.7L5.7 7.2L6.8 6.8L7.2 5.7L7.7 4.8L8.4 4.0L9.1 3.3L10.0 2.7L10.9 2.2L12.0 1.9L13.0 1.8L14.1 1.8L15.2 1.9L16.0 1.2L16.9 0.7L17.9 0.3L19.0 0.1Z"/><path class="tick" d="M13.5 20.5l4.5 4.5 8.5-9.5"/></svg>Bill</li></ul></div>
+<ol style="list-style:none;margin:0;padding:0">
+<li class="step"><h3>You were there</h3><p class="voice">A place and a date are enough. Every visit starts as bare clay, straight from the wheel.</p></li>
+<li class="step"><h3>A photo and a few words</h3><p class="voice">The glaze runs over it. Your rating picks the color, from sky blue for a quiet one to rose for the night you keep talking about.</p></li>
+<li class="step"><h3>The dish you ordered</h3><p class="voice">Out comes the brush. What you ate is painted in the middle, and the city draws the rim.</p></li>
+<li class="step"><h3>The scores and the bill</h3><p class="voice">Now the whole evening is there, and the edge turns to gold.</p></li>
+</ol>
+</div>
 </section>
+
+<section class="make" id="make">
+<div>
+<div class="intro"><h2>Think of the last good one</h2><p class="voice">Make its plate here. Nothing you type leaves this page.</p></div>
+<form id="maker" autocomplete="off">
+<div class="pair">
+<label class="field">Where did you eat?<input type="text" name="place" maxlength="40" placeholder="Nar Sofrası"></label>
+<label class="field">City<input type="text" name="city" maxlength="30" placeholder="Istanbul"></label>
+</div>
+<fieldset><legend>What was on the table?</legend><div class="motifs">
+<label><input type="radio" name="motif" value="tulip" checked><span>Turkish</span></label>
+<label><input type="radio" name="motif" value="fish"><span>Fish</span></label>
+<label><input type="radio" name="motif" value="olive"><span>Mediterranean</span></label>
+<label><input type="radio" name="motif" value="bowl"><span>Noodles and rice</span></label>
+<label><input type="radio" name="motif" value="chili"><span>Something spicy</span></label>
+<label><input type="radio" name="motif" value="wheat"><span>From the oven</span></label>
+<label><input type="radio" name="motif" value="cup"><span>Coffee and tea</span></label>
+<label><input type="radio" name="motif" value="sun"><span>Breakfast</span></label>
+<label><input type="radio" name="motif" value="flame"><span>Off the grill</span></label>
+<label><input type="radio" name="motif" value="cherry"><span>Dessert</span></label>
+<label><input type="radio" name="motif" value="glass"><span>Drinks</span></label>
+<label><input type="radio" name="motif" value="star"><span>Something else</span></label>
+</div></fieldset>
+<div class="field"><label for="rating">How was it? Mop it up</label>
+<div class="mop"><canvas id="dish" aria-hidden="true"></canvas><input id="rating" type="range" min="0.5" max="5" step="0.5" value="4"></div>
+<output id="verdict" for="rating"></output></div>
+<div><button class="button" type="submit">Fire this plate</button></div>
+</form>
+</div>
+<div class="kiln"><canvas id="plate" role="img" aria-label="Your plate. Drag to spin it, double-click to turn it over"></canvas>
+<div id="after" hidden><p id="fired" role="status"></p><div><button id="turn" class="quiet" type="button">Turn it over</button><button id="save" class="quiet" type="button">Save the picture</button></div></div></div>
+</section>
+
+<section class="cabinet">
+<div class="intro"><h2>Every city draws its own rim</h2><p class="voice">Plates from one city look like family. Fill a shelf, then start another.</p></div>
+<div class="shelves">
+<div class="shelf" data-city="Istanbul" data-plates="tulip:5:3 fish:4.5:2 star:4:2 cup:3.5:1"><div class="row"></div><div class="plank"></div><h3>Istanbul</h3></div>
+<div class="shelf" data-city="Izmir" data-plates="fish:4:3 olive:3:2 sun:4.5:2"><div class="row"></div><div class="plank"></div><h3>Izmir</h3></div>
+<div class="shelf" data-city="Paris" data-plates="wheat:5:3 glass:3:2 cherry:4:2 wheat:2:0"><div class="row"></div><div class="plank"></div><h3>Paris</h3></div>
+<div class="shelf" data-city="Rome" data-plates="olive:4.5:3 olive:4:2 cherry:3.5:2"><div class="row"></div><div class="plank"></div><h3>Rome</h3></div>
+<div class="shelf" data-city="Tokyo" data-plates="bowl:5:3 bowl:3:2 fish:4.5:2 bowl:3.5:1"><div class="row"></div><div class="plank"></div><h3>Tokyo</h3></div>
+<div class="shelf" data-city="Ankara" data-plates="flame:4.5:3 tulip:5:2 cup:2:2"><div class="row"></div><div class="plank"></div><h3>Ankara</h3></div>
+</div>
+</section>
+
+<div class="app">
+<section class="scene"><div><h2>Where you ate, and where next</h2><p class="voice">Places you have been are plates. Places you want to go are a stitched outline, waiting.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="screens/map-en-dark.webp"><img class="phone" src="screens/map-en.webp" width="603" height="1311" loading="lazy" alt="The map, with painted plates on restaurants already visited"></picture></section>
+<section class="scene"><div><h2>The whole evening, kept</h2><p class="voice">The dish, the bill, the photo, the thing someone said. Years later you open it, and you are back at that table.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="screens/visit-en-dark.webp"><img class="phone" src="screens/visit-en.webp" width="603" height="1311" loading="lazy" alt="One visit: its plate, a note, photos and the dishes"></picture></section>
+<section class="scene"><div><h2>Find out who shares your taste</h2><p class="voice">Show a code across the table and swap taste cards. You see how often you agree, and the places they love that you have not tried. No account, no feed.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="screens/friend-en-dark.webp"><img class="phone" src="screens/friend-en.webp" width="603" height="1311" loading="lazy" alt="A friend’s taste card with a match of 78 percent"></picture></section>
+</div>
+
+<section class="yours">
+<h2>What happens at your table stays at your table</h2>
+<svg class="stitch" aria-hidden="true"><line x1="2" y1="2" x2="100%" y2="2"/></svg>
+<p class="voice">No account, no ads, no trackers. Your journal lives on your iPhone and nowhere else. This page has no trackers either.</p>
+<a href="privacy.html#en">Read the privacy policy</a>
+</section>
+
+<section class="help" id="help">
+<div class="intro" id="en"><h2>Help</h2><p>Something else? Write to <a href="mailto:cemsarptakim@gmail.com">cemsarptakim@gmail.com</a></p><p class="soft">It helps to say which iPhone and iOS version you use.</p></div>
+<div>
+<details><summary>How do I move my journal to a new iPhone?</summary><p>Your journal is part of your iPhone backup. Restore the new phone from an iCloud or computer backup, or use Apple’s direct transfer when you set it up.</p></details>
+<details><summary>I deleted the app. Can I get my journal back?</summary><p>Only from a backup of your iPhone. Nothing is stored anywhere else, so there is no copy to send you.</p></details>
+<details><summary>Why does my friend’s card look out of date?</summary><p>A card is a snapshot from the day you scanned it. Scan or open their card again to update it.</p></details>
+<details><summary>A friend sent me a list. How do I open it?</summary><p>Tap the .rlist file in Messages, Mail or Files and choose Sofrarium. You see what is in it before anything is added.</p></details>
+<details><summary>Why do visits in a shared list earn no points?</summary><p>Points come only from your own visits. Imported ones stay marked with your friend’s name.</p></details>
+<details><summary>How do I change the language?</summary><p>Open Settings in the app and tap Language. The app speaks English and Turkish.</p></details>
+<details><summary>How do I turn off sounds?</summary><p>Settings has a switch for sounds and one for vibration.</p></details>
+</div>
+</section>
+</main>
+
+<footer class="foot"><span>Sofrarium</span><a href="mailto:cemsarptakim@gmail.com">cemsarptakim@gmail.com</a><a href="privacy.html#en">Privacy</a><a href="tr/" lang="tr">Türkçe</a></footer>
+<script type="application/json" id="text">{"memories": [{"place": "Nar Sofrası", "city": "Istanbul", "rating": 5, "motif": "tulip", "finish": "gilded", "note": "We stayed until they stacked the chairs"}, {"place": "Balıkçı Poyraz", "city": "Istanbul", "rating": 4.5, "motif": "fish", "finish": "painted", "note": "Rain on the windows, bluefish on the grill, nobody in a hurry"}, {"place": "Kahve Molası", "city": "Izmir", "rating": 3.5, "motif": "cup", "finish": "painted", "note": "One tea turned into four"}, {"place": "Trattoria Nonna Pia", "city": "Rome", "rating": 3, "motif": "olive", "finish": "gilded", "note": "The pasta was fine. We talked so much it went cold"}, {"place": "Mavi Kayık", "city": "Izmir", "rating": 2, "motif": "fish", "finish": "painted", "note": "The fish was late, and so were we"}, {"place": "Lokanta Hünnap", "city": "Istanbul", "rating": 4, "motif": "tulip", "finish": "painted", "note": "Dad ordered for everyone. He was right"}, {"place": "Chez Odile", "city": "Paris", "rating": 5, "motif": "wheat", "finish": "gilded", "note": "First dinner abroad. We pointed at the menu and hoped"}], "verdicts": ["Sent it back", "Couldn’t finish it", "Left most of it", "Picked at it", "It filled me up", "Finished it", "Glad I ordered it", "Would order it again", "Fought over the last bite", "Wiped the plate clean"], "fired": "Fresh out of the kiln", "firedIn": "Your plate from {city}", "somewhere": "Somewhere good"}</script>
 </body>
 </html>
