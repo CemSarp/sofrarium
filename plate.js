@@ -1,6 +1,6 @@
 // The app's plates, in a browser. The painting follows PlatePainter.swift, the shape and the
 // weight in the hand follow PlateModel.swift and PlateStage.swift. No libraries.
-import { motifs } from './art.js';
+import { motifs, ornaments, bands, lobeChoices, cities } from './art.js';
 
 // MARK: Design
 
@@ -13,8 +13,6 @@ export const glazes = {
   sky: { pastel: '#bfdaf2', pigment: '#4680b4', wash: '#d8e8f6' },
 };
 export const finishes = ['biscuit', 'glazed', 'painted', 'gilded'];
-const ornaments = ['dots', 'petals', 'waves', 'leaves', 'triangles', 'lattice'];
-const lobeChoices = [8, 10, 12, 16, 20];
 export const cobalt = '#2746a6';
 const gold = '#d9a441', clay = '#e8d8c6', speck = '#8a6a4c';
 
@@ -26,11 +24,10 @@ export function design({ city = '', rating = 4, motif = 'star', finish = 'gilded
   const key = city.trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/ı/g, 'i');
   let hash = 0xcbf29ce484222325n;
   for (const byte of new TextEncoder().encode(key)) hash = ((hash ^ BigInt(byte)) * 0x100000001b3n) & 0xffffffffffffffffn;
-  return {
-    glaze: glazeFor(rating), motif, finish,
-    lobes: key ? lobeChoices[Number(hash % 5n)] : 12,
-    ornament: key ? ornaments[Number((hash >> 16n) % 6n)] : 'dots',
-  };
+  const pick = (choices, shift) => choices[Number((hash >> shift) % BigInt(choices.length))];
+  const [lobes, ornament, band] = !key ? [12, 'dots', 'line']
+    : cities[key] ?? [pick(lobeChoices, 40n), pick(Object.keys(ornaments), 16n), pick(Object.keys(bands), 52n)];
+  return { glaze: glazeFor(rating), motif, finish, lobes, ornament, band };
 }
 
 // MARK: Painting
@@ -60,16 +57,6 @@ const disc = (radius, x = 0, y = 0) => { const path = new Path2D(); path.arc(x, 
 const fill = (c, path, color, rule) => { c.fillStyle = color; c.fill(path, rule); };
 const line = (c, path, color, width) => { c.strokeStyle = color; c.lineWidth = width; c.stroke(path); };
 
-/** Pointed oval, the basic mark of a loaded brush. */
-function leaf(x0, y0, x1, y1, width) {
-  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, nx = -(y1 - y0) * width, ny = (x1 - x0) * width;
-  const path = new Path2D();
-  path.moveTo(x0, y0);
-  path.quadraticCurveTo(mx + nx, my + ny, x1, y1);
-  path.quadraticCurveTo(mx - nx, my - ny, x0, y0);
-  return path;
-}
-
 export function brush(c, motif, colors) {
   for (const [pigment, width, d] of motifs[motif]) {
     const path = new Path2D(d);
@@ -77,37 +64,27 @@ export function brush(c, motif, colors) {
   }
 }
 
-function paintRim(c, { ornament, lobes }, colors) {
-  const radius = 0.815, step = TAU / lobes, size = Math.min(0.105, radius * step * 0.36);
-  const at = (position, path, pigment, offset = 0) => {
-    c.save();
-    c.rotate(position * step);
-    c.translate(0, -(radius + offset));
-    c.scale(size, size);
-    fill(c, path, colors[pigment]);
-    c.restore();
-  };
-  const wave = (amount, width) => line(c, ring(lobes * 24, (a) => radius + Math.cos(a * lobes) * amount), colors.cobalt, width);
-  if (ornament === 'waves') wave(size * 0.55, 0.02);
-  if (ornament === 'leaves') wave(0, 0.014);
-  const triangle = new Path2D('M-.95-.85L.95-.85L0 .85Z');
-  for (let i = 0; i < lobes; i++) {
-    switch (ornament) {
-      case 'dots':
-        at(i, disc(0.62), 'cobalt'); at(i, disc(0.24), 'bare'); at(i + 0.5, disc(0.34), 'tint', -0.01); break;
-      case 'petals':
-        at(i, leaf(0, 0.95, 0, -1.05, 0.3), 'cobalt');
-        at(i, leaf(0.1, 0.95, 0.95, -0.35, 0.24), 'tint'); at(i, leaf(-0.1, 0.95, -0.95, -0.35, 0.24), 'tint'); break;
-      case 'waves':
-        at(i, disc(0.3), 'tint', -size * 0.35); at(i + 0.5, disc(0.3), 'tint', size * 0.35); break;
-      case 'leaves':
-        at(i, leaf(-0.7, 0, 0.35, -1, 0.3), 'cobalt'); at(i + 0.5, leaf(-0.7, 0, 0.35, 1, 0.3), 'tint'); break;
-      case 'triangles':
-        at(i, triangle, 'cobalt'); at(i, disc(0.22, 0, -0.38), 'bare'); at(i + 0.5, disc(0.28, 0, 0.45), 'tint'); break;
-      case 'lattice': at(i, disc(0.3), 'tint');
+/** Bends a pattern around the plate, the way Frieze does in RimArt.swift. */
+function runAround(c, { width, tiles, marks }, lobes, radius, size, colors) {
+  const step = TAU / lobes, perLobe = width ? Math.max(1, Math.round((step * radius) / width)) : 1, half = step / perLobe / 2;
+  const around = ([pigment, thickness, d], count, start, turn, reach) => {
+    let all = '';
+    for (let i = 0; i < count; i++) {
+      all += d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => {
+        const angle = start + i * turn + x * reach, r = radius - y * size;
+        return `${(Math.sin(angle) * r).toFixed(4)} ${(-Math.cos(angle) * r).toFixed(4)}`;
+      });
     }
-  }
-  if (ornament === 'lattice') { wave(size * 0.7, 0.017); wave(-size * 0.7, 0.017); }
+    const path = new Path2D(all);
+    if (thickness) line(c, path, colors[pigment], thickness); else fill(c, path, colors[pigment]);
+  };
+  for (const tile of tiles) around(tile, lobes * perLobe, half, half * 2, half);
+  for (const [at, mark] of marks) around(mark, lobes, at * step, step, size / radius);
+}
+
+function paintRim(c, { ornament, band, lobes }, colors) {
+  runAround(c, bands[band], lobes, 0.689, 0.018, colors);
+  runAround(c, ornaments[ornament], lobes, 0.815, Math.min(0.105, ((0.815 * TAU) / lobes) * 0.36), colors);
 }
 
 function gild(c, { finish, lobes }, color) {
@@ -143,7 +120,6 @@ function paint(c, plate) {
     middle({ cobalt: base, tint: mix(base, well, 0.45), bare: well });
   } else {
     line(c, disc(SHOULDER), cobalt, 0.016);
-    line(c, disc(SHOULDER + 0.035), cobalt, 0.007);
     paintRim(c, plate, { cobalt, tint: pigment, bare: base });
     line(c, disc(0.5), cobalt, 0.006);
     middle({ cobalt, tint: pigment, bare: well });

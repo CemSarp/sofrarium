@@ -9,9 +9,6 @@ const ease = (t) => t * t * (3 - 2 * t);
 /** Vertical view that keeps a width in the picture when the canvas is narrow. */
 const fit = (tall, wide) => (aspect) => Math.max(tall, (Math.atan(Math.tan((wide * Math.PI) / 360) / aspect) * 360) / Math.PI);
 
-// The app opens this page as #en or #tr, in its own language.
-if (location.hash === '#tr' && document.documentElement.lang === 'en') location.replace('tr/#help');
-
 // MARK: Sound, computed like in the app: struck porcelain, no files
 
 const speaker = { isOn: false, context: null };
