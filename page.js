@@ -1,4 +1,5 @@
 import { Pull, Rig, Scene, board, brush, camera, chain, cloth, cobalt, design, draggable, finishes, glazeFor, glazes, isCalm, picture, place, scallop, studio, turnX, turnY } from './plate.js';
+import { cuisines, drawings } from './art.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -45,7 +46,7 @@ $('#sound').addEventListener('click', ({ currentTarget: button }) => {
 // MARK: The table
 
 function setTable() {
-  const canvas = $('#table'), caption = $('#memory'), plates = text.memories.map((memory) => design(memory));
+  const canvas = $('#table'), caption = $('#memory'), plates = text.memories.map((memory) => design({ ...memory, name: memory.place }));
   const spots = plates.map((_, i) => (i === 6 ? { x: 0, z: 0, angle: null } : { x: Math.sin((i / 6) * 2 * Math.PI) * 1.56, z: Math.cos((i / 6) * 2 * Math.PI) * 1.56, angle: (i / 6) * 2 * Math.PI }));
   const size = 0.75;
   let chosen = 0;
@@ -150,7 +151,7 @@ function setTable() {
 
 function setStory() {
   const canvas = $('#workshop'), steps = $$('.step'), badges = $$('#badges li'), earned = [0, 2, 3, 5];
-  const plates = finishes.map((finish) => design({ city: 'İstanbul', rating: 5, motif: 'tulip', finish }));
+  const plates = finishes.map((finish) => design({ city: 'İstanbul', rating: 5, cuisine: 'turkish', finish }));
   let target = 0, now = 0, shown = -1;
 
   function mark() {
@@ -195,14 +196,15 @@ function setMaker() {
   const form = $('#maker'), canvas = $('#plate'), rating = $('#rating'), dish = $('#dish'), verdict = $('#verdict'), after = $('#after');
   const read = () => ({
     place: form.elements.place.value.trim(), city: form.elements.city.value.trim(),
-    motif: form.elements.motif.value, rating: Number(rating.value), finish: 'gilded',
+    cuisine: form.elements.cuisine.value, rating: Number(rating.value), finish: 'gilded',
   });
   const stampOf = ({ place: name, city }) => [name || text.somewhere, city, new Date().toLocaleDateString(document.documentElement.lang, { dateStyle: 'long' }), 'Sofrarium'].filter(Boolean);
 
+  const plateFor = (visit) => design({ ...visit, name: visit.place }), motifOf = (cuisine) => drawings.classic[cuisines[cuisine][0]];
   // Chips wear the app's motifs.
   for (const label of $$('.motifs label')) {
     const name = $('input', label).value;
-    $('span', label).before(board(72, (c) => { c.scale(0.9, 0.9); brush(c, name, { cobalt, tint: glazes.apricot.pigment, bare: '#fffbf2' }); }));
+    $('span', label).before(board(72, (c) => { c.scale(0.9, 0.9); brush(c, motifOf(name), { cobalt, tint: glazes.apricot.pigment, bare: '#fffbf2' }); }));
   }
 
   // The serving dish: the better it was, the more sauce the bread has mopped up.
@@ -225,7 +227,7 @@ function setMaker() {
     c.fillStyle = glaze.wash; c.fillRect(0, 0, width, height);
     for (let i = 0; i < 5; i++) {
       c.save(); c.translate(rim + (well * (i + 0.5)) / 5, height / 2); c.scale(height * 0.25, height * 0.25);
-      brush(c, form.elements.motif.value, { cobalt, tint: glaze.pigment, bare: glaze.wash }); c.restore();
+      brush(c, motifOf(form.elements.cuisine.value), { cobalt, tint: glaze.pigment, bare: glaze.wash }); c.restore();
     }
     // Hidden at both ends, so a full dish has no edge and a clean one has no rest.
     const edge = rim - 8 + (well + 16) * mop.value, sauce = new Path2D();
@@ -273,11 +275,11 @@ function setMaker() {
 
   const rig = new Rig();
   let skin = null, next = null, pour = 0, wanted = null, scene = null;
-  const paintFlat = () => { const c = canvas.getContext('2d'); canvas.width = canvas.height = 900; c.drawImage(picture(design(read()), 860), 20, 20); };
+  const paintFlat = () => { const c = canvas.getContext('2d'); canvas.width = canvas.height = 900; c.drawImage(picture(plateFor(read()), 860), 20, 20); };
   /** Pours a new glaze over the plate on the stand. */
   function dress(stamp = []) {
     if (!studio) return paintFlat();
-    wanted = { plate: design(read()), stamp };
+    wanted = { plate: plateFor(read()), stamp };
     scene.wake();
   }
   if (studio) {
@@ -313,7 +315,7 @@ function setMaker() {
   let typing = 0;
   form.addEventListener('input', ({ target }) => {
     if (target === rating) { rate(); play('tick'); }
-    if (target.name === 'motif') drawDish();
+    if (target.name === 'cuisine') drawDish();
     after.hidden = true;
     clearTimeout(typing);
     typing = setTimeout(dress, target === rating || target.type === 'text' ? 220 : 0);
@@ -335,7 +337,7 @@ function setMaker() {
     const visit = read(), side = 1080, sheet = document.createElement('canvas'), c = sheet.getContext('2d');
     sheet.width = side; sheet.height = 1350;
     c.fillStyle = '#faf1df'; c.fillRect(0, 0, side, 1350);
-    c.drawImage(picture(design(visit), 1520), 160, 150, 760, 760);
+    c.drawImage(picture(plateFor(visit), 1520), 160, 150, 760, 760);
     c.textAlign = 'center';
     c.fillStyle = '#35241a'; c.font = '700 64px Superclarendon, Rockwell, Georgia, serif'; c.fillText(visit.place || text.somewhere, 540, 1050, 920);
     c.fillStyle = '#6e5845'; c.font = '36px ui-serif, Georgia, serif'; [visit.city, verdict.textContent].filter(Boolean).forEach((words, i) => c.fillText(words, 540, 1112 + i * 50, 920));
@@ -359,9 +361,11 @@ function setShelves() {
     if (target.dataset.plates) {
       const row = $('.row', target);
       target.dataset.plates.split(' ').forEach((code, i) => {
-        const [motif, rating, finish] = code.split(':');
-        const plate = picture(design({ city: target.dataset.city, motif, rating: Number(rating), finish: finishes[finish] }), 288);
+        const [name, cuisine, rating, finish] = code.split(':'), plan = design({ name, city: target.dataset.city, cuisine, rating: Number(rating), finish: finishes[finish] });
+        const plate = picture(plan, 288);
         plate.style.setProperty('--i', i);
+        // A platter leaves room below it in its square. It still stands on the board.
+        plate.style.setProperty('--sink', `${(1 - plan.form.reach(Math.PI) * 0.985) * 50}%`);
         plate.addEventListener('pointerdown', () => play('clink'));
         row.append(plate);
       });

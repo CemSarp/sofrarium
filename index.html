@@ -25,6 +25,7 @@
 <body>
 <header class="top">
 <a class="home" href="./"><img src="icon.png" alt="" width="40" height="40">Sofrarium</a>
+<a class="link" href="plus.html">Free or Plus</a>
 <a class="link" href="support.html">Help</a>
 <a class="link" href="privacy.html">Privacy</a>
 <a href="tr/" lang="tr" hreflang="tr">Türkçe</a>
@@ -65,18 +66,20 @@
 <label class="field">City<input type="text" name="city" maxlength="30" placeholder="Istanbul"></label>
 </div>
 <fieldset><legend>What was on the table?</legend><div class="motifs">
-<label><input type="radio" name="motif" value="tulip" checked><span>Turkish</span></label>
-<label><input type="radio" name="motif" value="fish"><span>Fish</span></label>
-<label><input type="radio" name="motif" value="olive"><span>Mediterranean</span></label>
-<label><input type="radio" name="motif" value="bowl"><span>Noodles and rice</span></label>
-<label><input type="radio" name="motif" value="chili"><span>Something spicy</span></label>
-<label><input type="radio" name="motif" value="wheat"><span>From the oven</span></label>
-<label><input type="radio" name="motif" value="cup"><span>Coffee and tea</span></label>
-<label><input type="radio" name="motif" value="sun"><span>Breakfast</span></label>
-<label><input type="radio" name="motif" value="flame"><span>Off the grill</span></label>
-<label><input type="radio" name="motif" value="cherry"><span>Dessert</span></label>
-<label><input type="radio" name="motif" value="glass"><span>Drinks</span></label>
-<label><input type="radio" name="motif" value="star"><span>Something else</span></label>
+<label><input type="radio" name="cuisine" value="turkish" checked><span>Turkish</span></label>
+<label><input type="radio" name="cuisine" value="seafood"><span>Fish</span></label>
+<label><input type="radio" name="cuisine" value="mediterranean"><span>Mediterranean</span></label>
+<label><input type="radio" name="cuisine" value="japanese"><span>Noodles and rice</span></label>
+<label><input type="radio" name="cuisine" value="mexican"><span>Something spicy</span></label>
+<label><input type="radio" name="cuisine" value="bakery"><span>From the oven</span></label>
+<label><input type="radio" name="cuisine" value="cafe"><span>Coffee and tea</span></label>
+<label><input type="radio" name="cuisine" value="breakfast"><span>Breakfast</span></label>
+<label><input type="radio" name="cuisine" value="grill"><span>Off the grill</span></label>
+<label><input type="radio" name="cuisine" value="dessert"><span>Dessert</span></label>
+<label><input type="radio" name="cuisine" value="bar"><span>Drinks</span></label>
+<label><input type="radio" name="cuisine" value="russian"><span>Russian</span></label>
+<label><input type="radio" name="cuisine" value="fusion"><span>Fusion</span></label>
+<label><input type="radio" name="cuisine" value="other"><span>Something else</span></label>
 </div></fieldset>
 <div class="field"><label for="rating">How was it? Mop it up</label>
 <div class="mop"><canvas id="dish" aria-hidden="true"></canvas><input id="rating" type="range" min="0.5" max="5" step="0.5" value="4"></div>
@@ -89,22 +92,24 @@
 </section>
 
 <section class="cabinet">
-<div class="intro"><h2>Every city draws its own rim</h2><p class="voice">Plates from one city look like family. Fill a shelf, then start another.</p></div>
+<div class="intro"><h2>Every city draws its own rim</h2><p class="voice">And every restaurant serves on plates of its own, with another shape, another glaze, another painting. Fill a shelf, then start the next.</p></div>
 <div class="shelves">
-<div class="shelf" data-city="Istanbul" data-plates="tulip:5:3 fish:4.5:2 star:4:2 cup:3.5:1"><div class="row"></div><div class="plank"></div><h3>Istanbul</h3></div>
-<div class="shelf" data-city="Izmir" data-plates="fish:4:3 olive:3:2 sun:4.5:2"><div class="row"></div><div class="plank"></div><h3>Izmir</h3></div>
-<div class="shelf" data-city="Paris" data-plates="wheat:5:3 glass:3:2 cherry:4:2 wheat:2:0"><div class="row"></div><div class="plank"></div><h3>Paris</h3></div>
-<div class="shelf" data-city="Rome" data-plates="olive:4.5:3 olive:4:2 cherry:3.5:2"><div class="row"></div><div class="plank"></div><h3>Rome</h3></div>
-<div class="shelf" data-city="Tokyo" data-plates="bowl:5:3 bowl:3:2 fish:4.5:2 bowl:3.5:1"><div class="row"></div><div class="plank"></div><h3>Tokyo</h3></div>
-<div class="shelf" data-city="Ankara" data-plates="flame:4.5:3 tulip:5:2 cup:2:2"><div class="row"></div><div class="plank"></div><h3>Ankara</h3></div>
+<div class="shelf" data-city="Istanbul" data-plates="nar:turkish:5:3 poyraz:seafood:4.5:2 fener:other:4:2 mola:cafe:3.5:1"><div class="row"></div><div class="plank"></div><h3>Istanbul</h3></div>
+<div class="shelf" data-city="Izmir" data-plates="kordon:seafood:4:3 asma:mediterranean:3:2 sabah:breakfast:4.5:2"><div class="row"></div><div class="plank"></div><h3>Izmir</h3></div>
+<div class="shelf" data-city="Paris" data-plates="odile:french:5:3 zinc:bar:3:2 praline:dessert:4:2 fournil:bakery:2:0"><div class="row"></div><div class="plank"></div><h3>Paris</h3></div>
+<div class="shelf" data-city="Rome" data-plates="nonna:italian:4.5:3 pia:italian:4:2 gelo:dessert:3.5:2"><div class="row"></div><div class="plank"></div><h3>Rome</h3></div>
+<div class="shelf" data-city="Tokyo" data-plates="hana:japanese:5:3 yuki:japanese:3:2 umi:seafood:4.5:2 sora:japanese:3.5:1"><div class="row"></div><div class="plank"></div><h3>Tokyo</h3></div>
+<div class="shelf" data-city="Ankara" data-plates="ocak:grill:4.5:3 hisar:turkish:5:2 pasaj:cafe:2:2"><div class="row"></div><div class="plank"></div><h3>Ankara</h3></div>
 </div>
 </section>
 
 <div class="app">
 <section class="scene"><div><h2>Where you ate, and where next</h2><p class="voice">Places you have been are plates. Places you want to go are a stitched outline, waiting.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="screens/map-en-dark.webp"><img class="phone" src="screens/map-en.webp" width="603" height="1311" loading="lazy" alt="The map, with painted plates on restaurants already visited"></picture></section>
 <section class="scene"><div><h2>The whole evening, kept</h2><p class="voice">The dish, the photo, the thing someone said. Point the camera at the bill and it fills in the rest. Years later you open it, and you are back at that table.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="screens/visit-en-dark.webp"><img class="phone" src="screens/visit-en.webp" width="603" height="1311" loading="lazy" alt="One visit: its plate, a note, photos and the dishes"></picture></section>
+<section class="scene"><div><h2>Or design the plate yourself</h2><p class="voice">Pick the shape, the clay and the colors, and draw on it with your finger. Hearts, stars, tulips and a cat come only from here. Whoever you send it to sees it just as you made it. Playing in the workshop is free, keeping a design is part of Plus.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="screens/studio-en-dark.webp"><img class="phone" src="screens/studio-en.webp" width="603" height="1311" loading="lazy" alt="The workshop, with one plate on the wheel and ideas to start from"></picture></section>
 <section class="scene"><div><h2>Where tonight?</h2><p class="voice">Send two to four places to the group. Everyone puts a plate on one, in Messages, in the app or right here in a browser. The hungriest question of the week, answered.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="screens/poll-en-dark.webp"><img class="phone" src="screens/poll-en.webp" width="603" height="1311" loading="lazy" alt="A vote between four restaurants, with everyone’s plates"></picture></section>
 <section class="scene"><div><h2>A trip you can lay on a table</h2><p class="voice">A few days away become one picture. Every plate in the order you ate it, stitched together by the road.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="screens/trip-en-dark.webp"><img class="phone" src="screens/trip-en.webp" width="603" height="1311" loading="lazy" alt="Five plates from a trip to Paris and Rome, joined by a stitched line"></picture></section>
+<section class="scene"><div><h2>It adds up by itself</h2><p class="voice">A food passport with a stitched map of the world, your year on one big plate, your trips, your best places, your journal as a book. They grow out of what you write down, and they all wait on one page.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="screens/keepsakes-en-dark.webp"><img class="phone" src="screens/keepsakes-en.webp" width="603" height="1311" loading="lazy" alt="The keepsakes page: a food passport, a trip and a year in plates, each with a button to open it"></picture></section>
 <section class="scene"><div><h2>A plate on your Home Screen</h2><p class="voice">Your last evening, this week’s goals or a shelf of your cabinet, between all the other apps. You choose which plate, which shelf and which cloth lies underneath.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="screens/tourWidgets-en-dark.webp"><img class="phone" src="screens/tourWidgets-en.webp" width="603" height="1311" loading="lazy" alt="Three widgets: the last plate, the goals of the week and a shelf of plates"></picture></section>
 <section class="scene"><div><h2>Your journal as a book</h2><p class="voice">Every evening on its page, with its plate, its photos and your own words. Leaf through it on your phone, print it, and put it where the cookbooks are.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="screens/book-en-dark.webp"><img class="phone" src="screens/book-en.webp" width="603" height="1311" loading="lazy" alt="The cover of a book made from the journal, with a painted plate on it"></picture></section>
 <section class="scene"><div><h2>Find out who shares your taste</h2><p class="voice">Show a code across the table and swap taste cards. You see how often you agree, and what they love that you have not tried. Keep a list together, and your plates stand side by side. No account, no feed.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="screens/friend-en-dark.webp"><img class="phone" src="screens/friend-en.webp" width="603" height="1311" loading="lazy" alt="A friend’s taste card with a match of 78 percent"></picture></section>
@@ -119,7 +124,7 @@
 </section>
 </main>
 
-<footer class="foot"><span>Sofrarium</span><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="support.html">Help</a><a href="choices.html">Privacy choices</a><a href="mailto:cemsarptakim@gmail.com">cemsarptakim@gmail.com</a><a href="tr/" lang="tr">Türkçe</a></footer>
-<script type="application/json" id="text">{"memories": [{"place": "Nar Sofrası", "city": "Istanbul", "rating": 5, "motif": "tulip", "finish": "gilded", "note": "We stayed until they stacked the chairs"}, {"place": "Balıkçı Poyraz", "city": "Trabzon", "rating": 4.5, "motif": "fish", "finish": "painted", "note": "Rain on the windows, bluefish on the grill, nobody in a hurry"}, {"place": "Kahve Molası", "city": "Izmir", "rating": 3.5, "motif": "cup", "finish": "painted", "note": "One tea turned into four"}, {"place": "Trattoria Nonna Pia", "city": "Rome", "rating": 3, "motif": "olive", "finish": "gilded", "note": "The pasta was fine. We talked so much it went cold"}, {"place": "Mavi Kayık", "city": "Muğla", "rating": 2, "motif": "fish", "finish": "painted", "note": "The fish was late, and so were we"}, {"place": "Lokanta Hünnap", "city": "Gaziantep", "rating": 4, "motif": "tulip", "finish": "painted", "note": "Dad ordered for everyone. He was right"}, {"place": "Chez Odile", "city": "Paris", "rating": 5, "motif": "wheat", "finish": "gilded", "note": "First dinner abroad. We pointed at the menu and hoped"}], "verdicts": ["Sent it back", "Couldn’t finish it", "Left most of it", "Picked at it", "It filled me up", "Finished it", "Glad I ordered it", "Would order it again", "Fought over the last bite", "Wiped the plate clean"], "fired": "Fresh out of the kiln", "firedIn": "Your plate from {city}", "somewhere": "Somewhere good"}</script>
+<footer class="foot"><span>Sofrarium</span><a href="plus.html">Free or Plus</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="support.html">Help</a><a href="choices.html">Privacy choices</a><a href="mailto:cemsarptakim@gmail.com">cemsarptakim@gmail.com</a><a href="tr/" lang="tr">Türkçe</a></footer>
+<script type="application/json" id="text">{"memories": [{"place": "Nar Sofrası", "city": "Istanbul", "rating": 5, "cuisine": "turkish", "finish": "gilded", "note": "We stayed until they stacked the chairs"}, {"place": "Balıkçı Poyraz", "city": "Trabzon", "rating": 4.5, "cuisine": "seafood", "finish": "painted", "note": "Rain on the windows, bluefish on the grill, nobody in a hurry"}, {"place": "Kahve Molası", "city": "Izmir", "rating": 3.5, "cuisine": "cafe", "finish": "painted", "note": "One tea turned into four"}, {"place": "Trattoria Nonna Pia", "city": "Rome", "rating": 3, "cuisine": "italian", "finish": "gilded", "note": "The pasta was fine. We talked so much it went cold"}, {"place": "Mavi Kayık", "city": "Muğla", "rating": 2, "cuisine": "seafood", "finish": "painted", "note": "The fish was late, and so were we"}, {"place": "Lokanta Hünnap", "city": "Gaziantep", "rating": 4, "cuisine": "turkish", "finish": "painted", "note": "Dad ordered for everyone. He was right"}, {"place": "Chez Odile", "city": "Paris", "rating": 5, "cuisine": "french", "finish": "gilded", "note": "First dinner abroad. We pointed at the menu and hoped"}], "verdicts": ["Sent it back", "Couldn’t finish it", "Left most of it", "Picked at it", "It filled me up", "Finished it", "Glad I ordered it", "Would order it again", "Fought over the last bite", "Wiped the plate clean"], "fired": "Fresh out of the kiln", "firedIn": "Your plate from {city}", "somewhere": "Somewhere good"}</script>
 </body>
 </html>

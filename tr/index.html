@@ -25,6 +25,7 @@
 <body>
 <header class="top">
 <a class="home" href="./"><img src="../icon.png" alt="" width="40" height="40">Sofrarium</a>
+<a class="link" href="plus.html">Ücretsiz mi, Plus mı</a>
 <a class="link" href="support.html">Yardım</a>
 <a class="link" href="privacy.html">Gizlilik</a>
 <a href="../" lang="en" hreflang="en">English</a>
@@ -65,18 +66,20 @@
 <label class="field">Şehir<input type="text" name="city" maxlength="30" placeholder="İstanbul"></label>
 </div>
 <fieldset><legend>Sofrada ne vardı?</legend><div class="motifs">
-<label><input type="radio" name="motif" value="tulip" checked><span>Türk mutfağı</span></label>
-<label><input type="radio" name="motif" value="fish"><span>Balık</span></label>
-<label><input type="radio" name="motif" value="olive"><span>Akdeniz</span></label>
-<label><input type="radio" name="motif" value="bowl"><span>Noodle ve pirinç</span></label>
-<label><input type="radio" name="motif" value="chili"><span>Acılı bir şey</span></label>
-<label><input type="radio" name="motif" value="wheat"><span>Fırından</span></label>
-<label><input type="radio" name="motif" value="cup"><span>Kahve ve çay</span></label>
-<label><input type="radio" name="motif" value="sun"><span>Kahvaltı</span></label>
-<label><input type="radio" name="motif" value="flame"><span>Izgara</span></label>
-<label><input type="radio" name="motif" value="cherry"><span>Tatlı</span></label>
-<label><input type="radio" name="motif" value="glass"><span>İçki</span></label>
-<label><input type="radio" name="motif" value="star"><span>Başka bir şey</span></label>
+<label><input type="radio" name="cuisine" value="turkish" checked><span>Türk mutfağı</span></label>
+<label><input type="radio" name="cuisine" value="seafood"><span>Balık</span></label>
+<label><input type="radio" name="cuisine" value="mediterranean"><span>Akdeniz</span></label>
+<label><input type="radio" name="cuisine" value="japanese"><span>Noodle ve pirinç</span></label>
+<label><input type="radio" name="cuisine" value="mexican"><span>Acılı bir şey</span></label>
+<label><input type="radio" name="cuisine" value="bakery"><span>Fırından</span></label>
+<label><input type="radio" name="cuisine" value="cafe"><span>Kahve ve çay</span></label>
+<label><input type="radio" name="cuisine" value="breakfast"><span>Kahvaltı</span></label>
+<label><input type="radio" name="cuisine" value="grill"><span>Izgara</span></label>
+<label><input type="radio" name="cuisine" value="dessert"><span>Tatlı</span></label>
+<label><input type="radio" name="cuisine" value="bar"><span>İçki</span></label>
+<label><input type="radio" name="cuisine" value="russian"><span>Rus mutfağı</span></label>
+<label><input type="radio" name="cuisine" value="fusion"><span>Füzyon</span></label>
+<label><input type="radio" name="cuisine" value="other"><span>Başka bir şey</span></label>
 </div></fieldset>
 <div class="field"><label for="rating">Nasıldı? Ekmeğini ban</label>
 <div class="mop"><canvas id="dish" aria-hidden="true"></canvas><input id="rating" type="range" min="0.5" max="5" step="0.5" value="4"></div>
@@ -89,22 +92,24 @@
 </section>
 
 <section class="cabinet">
-<div class="intro"><h2>Her şehrin kenarı başka</h2><p class="voice">Aynı şehrin tabakları akraba gibidir. Bir rafı doldur, sonra yenisine başla.</p></div>
+<div class="intro"><h2>Her şehrin kenarı başka</h2><p class="voice">Her restoranın tabakları da kendine özgü: başka biçim, başka sır, başka desen. Bir rafı doldur, sonra yenisine başla.</p></div>
 <div class="shelves">
-<div class="shelf" data-city="İstanbul" data-plates="tulip:5:3 fish:4.5:2 star:4:2 cup:3.5:1"><div class="row"></div><div class="plank"></div><h3>İstanbul</h3></div>
-<div class="shelf" data-city="İzmir" data-plates="fish:4:3 olive:3:2 sun:4.5:2"><div class="row"></div><div class="plank"></div><h3>İzmir</h3></div>
-<div class="shelf" data-city="Paris" data-plates="wheat:5:3 glass:3:2 cherry:4:2 wheat:2:0"><div class="row"></div><div class="plank"></div><h3>Paris</h3></div>
-<div class="shelf" data-city="Roma" data-plates="olive:4.5:3 olive:4:2 cherry:3.5:2"><div class="row"></div><div class="plank"></div><h3>Roma</h3></div>
-<div class="shelf" data-city="Tokyo" data-plates="bowl:5:3 bowl:3:2 fish:4.5:2 bowl:3.5:1"><div class="row"></div><div class="plank"></div><h3>Tokyo</h3></div>
-<div class="shelf" data-city="Ankara" data-plates="flame:4.5:3 tulip:5:2 cup:2:2"><div class="row"></div><div class="plank"></div><h3>Ankara</h3></div>
+<div class="shelf" data-city="İstanbul" data-plates="nar:turkish:5:3 poyraz:seafood:4.5:2 fener:other:4:2 mola:cafe:3.5:1"><div class="row"></div><div class="plank"></div><h3>İstanbul</h3></div>
+<div class="shelf" data-city="İzmir" data-plates="kordon:seafood:4:3 asma:mediterranean:3:2 sabah:breakfast:4.5:2"><div class="row"></div><div class="plank"></div><h3>İzmir</h3></div>
+<div class="shelf" data-city="Paris" data-plates="odile:french:5:3 zinc:bar:3:2 praline:dessert:4:2 fournil:bakery:2:0"><div class="row"></div><div class="plank"></div><h3>Paris</h3></div>
+<div class="shelf" data-city="Roma" data-plates="nonna:italian:4.5:3 pia:italian:4:2 gelo:dessert:3.5:2"><div class="row"></div><div class="plank"></div><h3>Roma</h3></div>
+<div class="shelf" data-city="Tokyo" data-plates="hana:japanese:5:3 yuki:japanese:3:2 umi:seafood:4.5:2 sora:japanese:3.5:1"><div class="row"></div><div class="plank"></div><h3>Tokyo</h3></div>
+<div class="shelf" data-city="Ankara" data-plates="ocak:grill:4.5:3 hisar:turkish:5:2 pasaj:cafe:2:2"><div class="row"></div><div class="plank"></div><h3>Ankara</h3></div>
 </div>
 </section>
 
 <div class="app">
 <section class="scene"><div><h2>Nerede yedin, sırada neresi var</h2><p class="voice">Gittiğin yerler birer tabak. Gitmek istediklerin ise bekleyen, dikişli birer çember.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="../screens/map-tr-dark.webp"><img class="phone" src="../screens/map-tr.webp" width="603" height="1311" loading="lazy" alt="Harita: gidilen restoranların üzerinde boyalı tabaklar"></picture></section>
 <section class="scene"><div><h2>Akşamın tamamı burada</h2><p class="voice">Yemek, fotoğraf, birinin söylediği o söz. Kamerayı hesaba tut, gerisini o doldursun. Yıllar sonra açarsın ve yine o masadasındır.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="../screens/visit-tr-dark.webp"><img class="phone" src="../screens/visit-tr.webp" width="603" height="1311" loading="lazy" alt="Bir ziyaret: tabağı, notu, fotoğrafları ve yemekleri"></picture></section>
+<section class="scene"><div><h2>Ya da tabağı kendin tasarla</h2><p class="voice">Biçimini, kilini ve renklerini seç, üstüne parmağınla çiz. Kalp, yıldız, lale ve kedi yalnızca buradan çıkar. Kime gönderirsen, tam yaptığın gibi görür. Atölyede oynamak ücretsiz, tasarımı saklamak Plus’ta.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="../screens/studio-tr-dark.webp"><img class="phone" src="../screens/studio-tr.webp" width="603" height="1311" loading="lazy" alt="Atölye: çarkta bir tabak, altında başlangıç fikirleri"></picture></section>
 <section class="scene"><div><h2>Bu akşam nereye?</h2><p class="voice">Gruba iki ile dört yer gönder. Herkes birine tabağını koysun: Mesajlar’da, uygulamada ya da doğrudan burada, tarayıcıda. Haftanın en aç sorusu böylece çözülür.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="../screens/poll-tr-dark.webp"><img class="phone" src="../screens/poll-tr.webp" width="603" height="1311" loading="lazy" alt="Dört restoran arasında bir oylama, herkesin tabağıyla"></picture></section>
 <section class="scene"><div><h2>Masaya serilen bir gezi</h2><p class="voice">Birkaç günlük kaçamak tek bir resme dönüşür. Her tabak yediğin sırada, yol dikişiyle birbirine bağlı.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="../screens/trip-tr-dark.webp"><img class="phone" src="../screens/trip-tr.webp" width="603" height="1311" loading="lazy" alt="Paris ve Roma gezisinden beş tabak, dikişli bir çizgiyle bağlı"></picture></section>
+<section class="scene"><div><h2>Hepsi kendiliğinden birikir</h2><p class="voice">Üstüne dünya haritası işlenmiş bir yemek pasaportu, tek bir büyük tabakta yılın, gezilerin, en iyi mekânların, kitap olmuş günlüğün. Yazdıklarından kendiliğinden oluşur, hepsi tek sayfada seni bekler.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="../screens/keepsakes-tr-dark.webp"><img class="phone" src="../screens/keepsakes-tr.webp" width="603" height="1311" loading="lazy" alt="Hatıralar sayfası: yemek pasaportu, bir gezi ve tabaklarla bir yıl, her birinin açma düğmesiyle"></picture></section>
 <section class="scene"><div><h2>Ana ekranında bir tabak</h2><p class="voice">Son akşamın, bu haftanın hedefleri ya da vitrininden bir raf, öteki uygulamaların arasında. Hangi tabak, hangi raf ve altında hangi örtü olacak, sen seçersin.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="../screens/tourWidgets-tr-dark.webp"><img class="phone" src="../screens/tourWidgets-tr.webp" width="603" height="1311" loading="lazy" alt="Üç araç takımı: son tabak, haftanın hedefleri ve bir raf dolusu tabak"></picture></section>
 <section class="scene"><div><h2>Günlüğün bir kitap olsun</h2><p class="voice">Her akşam kendi sayfasında; tabağı, fotoğrafları ve senin sözlerinle. Telefonunda sayfalarını çevir, bastır, yemek kitaplarının yanına koy.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="../screens/book-tr-dark.webp"><img class="phone" src="../screens/book-tr.webp" width="603" height="1311" loading="lazy" alt="Günlükten yapılmış bir kitabın kapağı, üzerinde boyalı bir tabak"></picture></section>
 <section class="scene"><div><h2>Damak tadın kiminle uyuşuyor</h2><p class="voice">Masanın karşısından bir kod gösterin, zevk kartlarınızı değiş tokuş edin. Ne kadar anlaştığınızı ve onun sevip senin denemediğin yerleri görürsün. Birlikte liste tutun, tabaklarınız yan yana dursun. Hesap yok, akış yok.</p></div><picture><source media="(prefers-color-scheme: dark)" srcset="../screens/friend-tr-dark.webp"><img class="phone" src="../screens/friend-tr.webp" width="603" height="1311" loading="lazy" alt="Yüzde 78 uyumlu bir arkadaşın zevk kartı"></picture></section>
@@ -119,7 +124,7 @@
 </section>
 </main>
 
-<footer class="foot"><span>Sofrarium</span><a href="privacy.html">Gizlilik</a><a href="terms.html">Koşullar</a><a href="support.html">Yardım</a><a href="choices.html">Gizlilik seçimleri</a><a href="mailto:cemsarptakim@gmail.com">cemsarptakim@gmail.com</a><a href="../" lang="en">English</a></footer>
-<script type="application/json" id="text">{"memories": [{"place": "Nar Sofrası", "city": "İstanbul", "rating": 5, "motif": "tulip", "finish": "gilded", "note": "Sandalyeler toplanana kadar kalkmadık"}, {"place": "Balıkçı Poyraz", "city": "Trabzon", "rating": 4.5, "motif": "fish", "finish": "painted", "note": "Camda yağmur, ızgarada lüfer, kimsenin acelesi yok"}, {"place": "Kahve Molası", "city": "İzmir", "rating": 3.5, "motif": "cup", "finish": "painted", "note": "Bir çay dört çay oldu"}, {"place": "Trattoria Nonna Pia", "city": "Roma", "rating": 3, "motif": "olive", "finish": "gilded", "note": "Makarna fena değildi. Konuşmaktan soğudu"}, {"place": "Mavi Kayık", "city": "Muğla", "rating": 2, "motif": "fish", "finish": "painted", "note": "Balık geç geldi, biz de"}, {"place": "Lokanta Hünnap", "city": "Gaziantep", "rating": 4, "motif": "tulip", "finish": "painted", "note": "Herkesin yerine babam sipariş verdi. Haklıydı"}, {"place": "Chez Odile", "city": "Paris", "rating": 5, "motif": "wheat", "finish": "gilded", "note": "Yurt dışında ilk akşam yemeği. Menüde parmakla gösterip şansımıza güvendik"}], "verdicts": ["Geri yolladım", "Bitiremedim", "Çoğunu bıraktım", "Ucundan yedim", "Karnımı doyurdu", "Bitirdim", "İyi ki söylemişim", "Yine söylerim", "Son lokma için kapıştık", "Tabağı ekmekle sıyırdım"], "fired": "Fırından yeni çıktı", "firedIn": "Yeni tabağın: {city}", "somewhere": "Güzel bir yer"}</script>
+<footer class="foot"><span>Sofrarium</span><a href="plus.html">Ücretsiz mi, Plus mı</a><a href="privacy.html">Gizlilik</a><a href="terms.html">Koşullar</a><a href="support.html">Yardım</a><a href="choices.html">Gizlilik seçimleri</a><a href="mailto:cemsarptakim@gmail.com">cemsarptakim@gmail.com</a><a href="../" lang="en">English</a></footer>
+<script type="application/json" id="text">{"memories": [{"place": "Nar Sofrası", "city": "İstanbul", "rating": 5, "cuisine": "turkish", "finish": "gilded", "note": "Sandalyeler toplanana kadar kalkmadık"}, {"place": "Balıkçı Poyraz", "city": "Trabzon", "rating": 4.5, "cuisine": "seafood", "finish": "painted", "note": "Camda yağmur, ızgarada lüfer, kimsenin acelesi yok"}, {"place": "Kahve Molası", "city": "İzmir", "rating": 3.5, "cuisine": "cafe", "finish": "painted", "note": "Bir çay dört çay oldu"}, {"place": "Trattoria Nonna Pia", "city": "Roma", "rating": 3, "cuisine": "italian", "finish": "gilded", "note": "Makarna fena değildi. Konuşmaktan soğudu"}, {"place": "Mavi Kayık", "city": "Muğla", "rating": 2, "cuisine": "seafood", "finish": "painted", "note": "Balık geç geldi, biz de"}, {"place": "Lokanta Hünnap", "city": "Gaziantep", "rating": 4, "cuisine": "turkish", "finish": "painted", "note": "Herkesin yerine babam sipariş verdi. Haklıydı"}, {"place": "Chez Odile", "city": "Paris", "rating": 5, "cuisine": "french", "finish": "gilded", "note": "Yurt dışında ilk akşam yemeği. Menüde parmakla gösterip şansımıza güvendik"}], "verdicts": ["Geri yolladım", "Bitiremedim", "Çoğunu bıraktım", "Ucundan yedim", "Karnımı doyurdu", "Bitirdim", "İyi ki söylemişim", "Yine söylerim", "Son lokma için kapıştık", "Tabağı ekmekle sıyırdım"], "fired": "Fırından yeni çıktı", "firedIn": "Yeni tabağın: {city}", "somewhere": "Güzel bir yer"}</script>
 </body>
 </html>

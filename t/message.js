@@ -2,7 +2,8 @@
 // scripts/site/check.mjs holds the two against each other. Links come from anyone, so sizes are
 // capped, every field is bounded, and the page only ever shows them as text.
 
-import { cuisines } from '../art.js';
+import { bands, cuisines, drawings, layouts, lobeChoices, ornaments, shapes } from '../art.js';
+import { fold } from '../plate.js';
 
 const VERSION = 1, MAX_TEXT = 65_536, MAX_JSON = 524_288;
 const names = { t: 'card', h: 'challenge', b: 'table', l: 'list', w: 'poll', p: 'plate' };
@@ -13,19 +14,48 @@ const array = (value, limit) => (Array.isArray(value) ? value.slice(0, limit) : 
 const stars = (value) => (Number.isFinite(value) ? number(Math.round(value * 2) / 2, 0.5, 5) : null);
 const date = (value) => number(value, 0, 4e9, 0);
 
-/** The same letters the app takes for equal: no case, no accents, no dotless i. */
-export const fold = (value) => value.trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/ı/g, 'i');
 export const keyOf = ({ name, city }) => `${fold(name)}|${fold(city)}`;
 
 function place(raw) {
   const [y, x] = [raw?.y, raw?.x];
   const hasPin = Math.abs(y) <= 90 && Math.abs(x) <= 180;
-  return { name: text(raw?.n), city: text(raw?.c, 60), cuisine: Object.hasOwn(cuisines, raw?.k ?? '') ? raw.k : 'other', pin: hasPin ? [y, x] : null };
+  // Kitchens the app learned later travel in a field of their own.
+  const cuisine = [raw?.j, raw?.k].find((one) => typeof one === 'string' && Object.hasOwn(cuisines, one)) ?? 'other';
+  return { name: text(raw?.n), city: text(raw?.c, 60), cuisine, pin: hasPin ? [y, x] : null };
 }
+
+const oneOf = (value, choices, other = null) => (choices.includes(value) ? value : other);
+const color = (value, other) => `#${(Number.isInteger(value) && value >= 0 && value <= 0xffffffff ? value & 0xffffff : other).toString(16).padStart(6, '0')}`;
+
+/** A drawing made with a finger: for each line a byte for ink and width, one for how many points, then the points. */
+function sketch(value) {
+  let bytes;
+  try { bytes = Uint8Array.from(atob(value), (letter) => letter.charCodeAt(0)); } catch { return null; }
+  const lines = [];
+  for (let at = 0, room = 900; at + 1 < bytes.length;) {
+    const [head, count] = [bytes[at], bytes[at + 1]], ink = ['cobalt', 'tint', 'bare'][head >> 4], end = at + 2 + count * 2;
+    if (!ink || end > bytes.length) break;
+    if (count && count <= room) {
+      lines.push({ ink, width: [0.045, 0.09, 0.16, 0.28][Math.min(head & 15, 3)], points: Array.from({ length: count }, (_, i) => [bytes[at + 2 + i * 2] / 127.5 - 1, bytes[at + 3 + i * 2] / 127.5 - 1]) });
+      room -= count;
+    }
+    at = end;
+  }
+  return lines;
+}
+
+/** A plate somebody designed, as in PlateLook.swift. Whatever is odd about it becomes plain. */
+const look = (raw) => (raw && typeof raw === 'object' ? {
+  shape: oneOf(raw.s, shapes, 'scalloped'), lobes: oneOf(raw.q, lobeChoices, 12), layout: oneOf(raw.l, layouts, 'classic'),
+  material: oneOf(raw.m, ['porcelain', 'stoneware', 'crackle', 'enamel', 'copper'], 'porcelain'),
+  rim: color(raw.r, 0xf1e4cc), well: color(raw.w, 0xffffff), brush: color(raw.b, 0x2746a6), accent: color(raw.a, 0xc8932b),
+  ornament: oneOf(raw.o, Object.keys(ornaments)), band: oneOf(raw.e, Object.keys(bands), 'line'),
+  motif: oneOf(raw.d, Object.keys(drawings.classic)), drawings: oneOf(raw.k, Object.keys(drawings), 'classic'), sketch: typeof raw.x === 'string' ? sketch(raw.x) : null,
+} : null);
 
 const readers = {
   plate: (raw) => ({
-    from: text(raw.n, 40), place: place(raw.p), date: date(raw.d), rating: stars(raw.r) ?? 3, finish: number(raw.f, 0, 3), note: text(raw.t, 600),
+    from: text(raw.n, 40), place: place(raw.p), date: date(raw.d), rating: stars(raw.r) ?? 3, finish: number(raw.f, 0, 3), look: look(raw.l), note: text(raw.t, 600),
     dishes: array(raw.i, 5).map((dish) => ({ name: text(dish?.n), rating: stars(dish?.r) })).filter((dish) => dish.name),
   }),
   poll: (raw) => {
@@ -41,13 +71,13 @@ const readers = {
       from: text(raw.f?.n, 40), title: text(raw.n), isInvitation: Boolean(raw.o),
       places: array(raw.e, 500).filter((entry) => !entry?.g).map((entry) => place(entry?.p)).filter((one) => one.name).map((one) => {
         const taste = Object.hasOwn(tastes, keyOf(one)) ? tastes[keyOf(one)] : null;
-        return { ...one, rating: stars(taste?.r), finish: number(taste?.f, 0, 3) };
+        return { ...one, rating: stars(taste?.r), finish: number(taste?.f, 0, 3), look: look(taste?.l) };
       }),
     };
   },
   card: (raw) => ({
-    from: text(raw.n, 40), plates: number(raw.p, 0, 99_999), cities: number(raw.c, 0, 9_999),
-    places: array(raw.f, 36).map((one) => ({ ...place(one), rating: stars(one?.r), finish: 2 })).filter((one) => one.name),
+    from: text(raw.n, 40), hasPlus: raw.e === true, plates: number(raw.p, 0, 99_999), cities: number(raw.c, 0, 9_999),
+    places: array(raw.f, 36).map((one) => ({ ...place(one), rating: stars(one?.r), finish: 2, look: look(one?.l) })).filter((one) => one.name),
   }),
   table: (raw) => ({ from: text(raw.n, 40), place: place(raw.p), date: date(raw.d) }),
   challenge: (raw) => ({ from: text(raw.n, 40) }),

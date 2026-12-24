@@ -1,7 +1,6 @@
 // Shows what a friend sent, for people without the app. What was sent stands behind the # of the
 // address, which browsers keep to themselves, so it never reaches a server.
 import { Rig, Scene, design, draggable, finishes, glazes, picture, studio } from '../plate.js';
-import { cuisines } from '../art.js';
 import { read, vote } from './message.js';
 
 const texts = JSON.parse(document.querySelector('#text').textContent), main = document.querySelector('main');
@@ -19,8 +18,8 @@ function make(tag, properties = {}, ...children) {
   element.append(...children.filter((child) => child !== null && child !== undefined));
   return element;
 }
-const plateOf = ({ city, cuisine }, rating, finish) => design({ city, motif: cuisines[cuisine][0], rating: rating ?? 4, finish: finishes[rating ? finish : 0] });
-const small = (place, rating, finish) => Object.assign(picture(plateOf(place, rating, finish), 192), { className: 'dish' });
+const plateOf = (place, rating, finish, look) => design({ ...place, rating: rating ?? 4, finish: finishes[rating ? finish : 0], look });
+const small = (place, rating, finish, look) => Object.assign(picture(plateOf(place, rating, finish, look), 192), { className: 'dish' });
 const mark = (rating) => rating && make('span', { className: 'mark', textContent: score(rating) });
 
 function mapOf({ name, city, pin }) {
@@ -55,9 +54,10 @@ const views = {
       rows(places), door(isInvitation ? say('keepTogether') : undefined),
     ];
   },
-  card({ from, plates, cities, places }) {
+  card({ from, hasPlus, plates, cities, places }) {
     return [
       make('p', { className: 'soft', textContent: say('cardFrom') }), make('h1', { textContent: from }),
+      hasPlus ? make('p', { className: 'has-plus', textContent: 'Sofrarium Plus' }) : null,
       make('p', { className: 'voice', textContent: say('cardSums', { plates: plates.toLocaleString(language), cities: cities.toLocaleString(language) }) }),
       places.length ? make('h2', { textContent: say('favourites') }) : null, rows(places), door(say('addFriend', { from })),
     ];
@@ -73,7 +73,7 @@ const views = {
 };
 
 const rows = (places) => make('ul', { className: 'rows' }, ...places.map((place) => make('li', {},
-  link(mapOf(place), '', 'row-link'), small(place, place.rating, place.finish),
+  link(mapOf(place), '', 'row-link'), small(place, place.rating, place.finish, place.look),
   make('span', {}, make('strong', { textContent: place.name }), make('small', { textContent: about(place) })), mark(place.rating))));
 
 function poll({ from, day: evening, choices, votes }) {
@@ -140,7 +140,7 @@ function show() {
   main.className = `letter ${problem ? 'problem' : message.kind}`;
   main.replaceChildren(...content);
   if (message?.kind === 'plate') {
-    const plate = plateOf(message.place, message.rating, message.finish);
+    const plate = plateOf(message.place, message.rating, message.finish, message.look);
     main.style.setProperty('--glaze', glazes[plate.glaze].wash);
     setTurning(main.querySelector('.turning'), plate);
   }

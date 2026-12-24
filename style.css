@@ -122,7 +122,7 @@ legend { padding: 0; margin-bottom: 10px; font-weight: 500; font-size: 15px; }
 .shelves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: clamp(28px, 3.6vw, 52px) clamp(24px, 4vw, 64px); }
 .row { display: flex; align-items: flex-end; justify-content: center; gap: 1.5%; min-height: 96px; padding: 0 2%; }
 .row canvas { width: 23.5%; height: auto; aspect-ratio: 1; margin-bottom: -5px; filter: drop-shadow(0 5px 4px rgb(var(--shade) / .28)); transform: translateY(-56px) rotate(-8deg); opacity: 0; transition: transform .62s cubic-bezier(.3, 1.5, .5, 1), opacity .2s; transition-delay: calc(var(--i) * 80ms); }
-.seen .row canvas { transform: none; opacity: 1; }
+.seen .row canvas { transform: translateY(var(--sink, 0)); opacity: 1; }
 .plank { position: relative; z-index: 1; height: 12px; border-radius: 2px; background: var(--wood); border-bottom: 6px solid var(--wood-edge); box-shadow: 0 12px 18px -10px rgb(var(--shade) / .4); }
 .shelf h3 { margin-top: 14px; text-align: center; font-size: 18px; font-weight: 400; }
 
@@ -193,6 +193,25 @@ details p { padding: 0 40px 20px 0; color: var(--soft); max-width: 60ch; }
 .sent, .door { display: grid; justify-items: center; gap: 14px; width: 100%; margin-top: 16px; padding-top: 24px; border-top: 2px dashed var(--line); }
 .letter a.quiet { display: inline-flex; align-items: center; text-decoration: none; }
 .soft { color: var(--soft); }
+.has-plus { display: inline-flex; align-items: center; gap: 8px; color: var(--cobalt); font: 700 16px/1.2 var(--slab); }
+.has-plus::before { content: "+"; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--cobalt); color: var(--on-cobalt); font: 700 17px/1 system-ui, sans-serif; }
+
+/* Free or Plus */
+.versus { width: 100%; margin: 32px 0 36px; border-collapse: collapse; }
+.versus thead th { padding: 0 0 10px; font-weight: 500; font-size: 15px; color: var(--soft); text-align: center; }
+.versus thead th:first-child { text-align: left; font: 700 23px/1.2 var(--slab); color: var(--ink); }
+.versus thead th:last-child { color: var(--cobalt); }
+.versus tbody tr { border-top: 2px dashed var(--line); }
+.versus tbody th { padding: 16px 12px 16px 0; text-align: left; font-weight: 600; }
+.versus small { display: block; font-size: 15px; line-height: 1.4; font-weight: 400; color: var(--soft); }
+.versus small + small { margin-top: 4px; font-weight: 500; color: var(--ink); }
+.versus td { width: 84px; text-align: center; }
+.versus svg { display: block; width: 32px; height: 32px; margin: 0 auto; fill: none; stroke: var(--cobalt); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.versus .full .shape, .versus .some .dot { fill: var(--cobalt); stroke: none; }
+.versus .full .tick { stroke: var(--on-cobalt); stroke-width: 3; }
+.versus .none .shape { stroke: var(--soft); stroke-dasharray: 4 4; }
+.plain .phone { margin: 32px auto; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (max-width: 1023px) {
   .hero { display: flex; flex-direction: column; align-items: stretch; min-height: 0; padding: 88px var(--edge) 24px; gap: 0; }
@@ -205,6 +224,8 @@ details p { padding: 0 40px 20px 0; color: var(--soft); max-width: 60ch; }
 }
 @media (max-width: 799px) {
   .top .link { display: none; }
+  .versus td { width: 60px; }
+  .versus thead th:first-child { font-size: 20px; }
   .bench { display: block; }
   .stand { z-index: 1; height: auto; margin: 0 calc(-1 * var(--edge)); padding: 12px 0 16px; background: var(--ground); }
   #workshop { width: min(72vw, 40svh); }
