@@ -64,28 +64,14 @@ function rimOf(city) {
   return Object.hasOwn(cities, key) ? cities[key] : [pick(lobeChoices, 40n), pick(Object.keys(ornaments), 16n), pick(Object.keys(bands), 52n)];
 }
 
-/** A drawing made with a finger, as strokes. */
-const strokesOf = (sketch) => sketch.map(({ ink, width, points: [first, ...rest] }) => {
-  if (!rest.length) return [ink, 0, `M${first[0] - width / 2} ${first[1]}a${width / 2} ${width / 2} 0 1 0 ${width} 0a${width / 2} ${width / 2} 0 1 0 ${-width} 0Z`];
-  const middles = rest.slice(0, -1).map((a, i) => `Q${a.join(' ')} ${(a[0] + rest[i + 1][0]) / 2} ${(a[1] + rest[i + 1][1]) / 2}`);
-  return [ink, width, `M${first.join(' ')}${middles.join('')}L${rest.at(-1).join(' ')}`];
-});
-
-/** A plate exactly as the app would make it. `look` is one somebody designed in the studio. */
-export function design({ name = '', city = '', cuisine = 'other', rating = 4, finish = 'gilded', look = null }) {
+/** A plate exactly as the app would make it. Those somebody designed themselves are only in the app. */
+export function design({ name = '', city = '', cuisine = 'other', rating = 4, finish = 'gilded' }) {
   const glaze = glazeFor(rating);
-  if (look) {
-    const { shape, lobes, layout, material, rim, well, brush: ink, accent, ornament, band, motif, drawings, sketch } = look;
-    return {
-      glaze, finish, layout, material, ornament, band, drawings, form: new Form(shape, lobes), coat: finish === 'gilded' ? finish : 'painted',
-      paint: { rim, well, brush: ink, pigment: accent }, drawing: sketch ? strokesOf(sketch) : motif ? paintings[drawings][motif] : [],
-    };
-  }
   const set = tableware(name, cuisine), [lobes, ornament, band] = rimOf(city), place = Object.keys(glazes).indexOf(glaze);
   // Bare clay has no glaze on it yet, whichever set is on the shelf.
   const isBare = finish === 'biscuit', palette = palettes[set.glazes], rim = isBare ? mix(glazes[glaze].pastel, clay, 0.6) : palette.glazes[place];
   return {
-    glaze, finish, ...set, ornament, band, form: new Form(set.shape, lobes), coat: finish, material: 'porcelain', drawing: paintings[set.drawings][cuisines[cuisine][0]],
+    glaze, finish, ...set, ornament, band, form: new Form(set.shape, lobes), drawing: paintings[set.drawings][cuisines[cuisine][0]],
     paint: { rim, well: isBare ? mix(rim, '#ffffff', 0.25) : mix(rim, palette.tone, palette.depth), brush: isBare ? cobalt : palette.brush, pigment: palette.pigments[place] },
   };
 }
@@ -323,42 +309,6 @@ function compose(c, { form, layout, ornament, band, drawing }, paint) {
 /** Numbers that are the same every time, for speckles and cracks. */
 const dice = (seed) => (low = 0, high = 1) => low + ((seed = (seed * 16807) % 2147483647) / 2147483647) * (high - low);
 
-/** What the material leaves on the surface, over the paint and under the gold. */
-function finishMaterial(c, { form, material, paint }) {
-  const roll = dice(7), spot = () => { const angle = roll(0, TAU), r = Math.sqrt(roll()); return [Math.cos(angle) * r, Math.sin(angle) * r]; };
-  c.save();
-  if (material === 'stoneware') {
-    c.globalAlpha = 0.42;
-    for (let i = 0; i < 260; i++) fill(c, disc(roll(0.003, 0.009), ...spot()), '#4a3626');
-  } else if (material === 'crackle') {
-    c.globalAlpha = 0.3;
-    for (let i = 0; i < 110; i++) {
-      const crack = new Path2D();
-      let [x, y] = spot(), angle = roll(0, TAU);
-      crack.moveTo(x, y);
-      for (let part = 0; part < 4; part++) {
-        const length = roll(0.05, 0.13);
-        angle += roll(-0.7, 0.7);
-        crack.lineTo((x += Math.cos(angle) * length), (y += Math.sin(angle) * length));
-      }
-      line(c, crack, '#4a3626', 0.004);
-    }
-  } else if (material === 'enamel') {
-    const edge = everything();
-    edge.addPath(form.outline(0.95));
-    fill(c, edge, paint.brush, 'evenodd');
-  } else if (material === 'copper') {
-    for (let i = 0; i < 240; i++) {
-      const [x, y] = spot(), size = roll(0.03, 0.055);
-      c.globalAlpha = 0.1;
-      fill(c, disc(size, x, y), '#000');
-      c.globalAlpha = 0.13;
-      fill(c, disc(size * 0.8, x - size * 0.2, y - size * 0.25), '#fff');
-    }
-  }
-  c.restore();
-}
-
 function gild(c, { finish, form, layout }, color) {
   if (finish !== 'gilded') return;
   const edge = everything();
@@ -373,17 +323,17 @@ function gild(c, { finish, form, layout }, color) {
 }
 
 function paintLayers(c, plate, paint) {
-  const { form, coat, drawing } = plate;
+  const { form, finish, drawing } = plate;
   fill(c, everything(), paint.rim);
   fill(c, form.ring(SHOULDER), paint.well);
-  if (coat === 'biscuit') {
+  if (finish === 'biscuit') {
     const roll = dice(form.lobes);
     for (let i = 0; i < 110; i++) {
       const angle = roll(0, TAU), r = Math.sqrt(roll());
       fill(c, disc(roll(0.004, 0.011), Math.cos(angle) * r, Math.sin(angle) * r), mix(paint.rim, speck, 0.45));
     }
     line(c, form.ring(SHOULDER), mix(paint.rim, speck, 0.25), 0.014);
-  } else if (coat === 'glazed') {
+  } else if (finish === 'glazed') {
     line(c, form.ring(SHOULDER), paint.pigment, 0.014);
     c.save();
     c.scale(0.41 * form.room, 0.41 * form.room);
@@ -394,7 +344,6 @@ function paintLayers(c, plate, paint) {
 
 function paint(c, plate) {
   paintLayers(c, plate, plate.paint);
-  finishMaterial(c, plate);
   gild(c, plate, gold);
 }
 
@@ -411,7 +360,7 @@ export function board(pixels, draw) {
 }
 
 /** Flat tones that say "raised rim" and "shiny" without a gradient. */
-function shade(c, { form, coat, material }) {
+function shade(c, { form, finish }) {
   const { shape } = form;
   /** The side of a ring that turns away from the light. The deeper, the wider. */
   const crescent = (radius, depth, alpha) => {
@@ -432,7 +381,7 @@ function shade(c, { form, coat, material }) {
     }
   }
   c.restore();
-  if (coat === 'biscuit' || material === 'stoneware') return;
+  if (finish === 'biscuit') return;
   for (const [from, to] of [[-2.55, -2.05], [-1.93, -1.86]]) {
     const arc = new Path2D();
     for (let i = 0; i <= 16; i++) { const angle = from + ((to - from) * i) / 16 + Math.PI / 2, r = form.place(0.905, angle); arc.lineTo(Math.sin(angle) * r, -Math.cos(angle) * r); }
@@ -490,13 +439,12 @@ const underside = ({ form, paint }, stamp) => board(stamp.length ? 1024 : 128, (
   for (const { text, font, y } of stampLines(c, stamp)) { c.font = font; c.fillText(text, 0, y); }
 });
 
-export const cloth = (dark, pixels = 2048) => board(pixels, (c) => {
-  const stitch = dark ? '#aebeff' : cobalt;
-  c.fillStyle = dark ? '#563d2b' : '#fffdf7';
+export const cloth = (pixels = 2048) => board(pixels, (c) => {
+  c.fillStyle = '#fffdf7';
   c.fillRect(-1, -1, 2, 2);
-  for (const [radius, width] of [[0.915, 0.014], [0.888, 0.005]]) line(c, scallop(32, radius), stitch, width);
+  for (const [radius, width] of [[0.915, 0.014], [0.888, 0.005]]) line(c, scallop(32, radius), cobalt, width);
   c.globalAlpha = 0.5;
-  for (let i = 0; i < 32; i++) fill(c, disc(0.008, Math.sin((i / 32) * TAU) * 0.955, -Math.cos((i / 32) * TAU) * 0.955), stitch);
+  for (let i = 0; i < 32; i++) fill(c, disc(0.008, Math.sin((i / 32) * TAU) * 0.955, -Math.cos((i / 32) * TAU) * 0.955), cobalt);
 });
 
 // MARK: Shape
@@ -729,12 +677,11 @@ function openStudio() {
 
     /** Glaze and paint for a plate. */
     skin(plate, { pixels = 1024, stamp = [] } = {}) {
-      const isCopper = plate.material === 'copper';
-      const metal = (plate.finish === 'gilded' || isCopper) && texture(board(pixels / 2, (c) => {
-        if (isCopper) paintLayers(c, plate, { rim: '#ffffff', well: '#ffffff', brush: '#000000', pigment: '#000000' }); else c.fillRect(-1, -1, 2, 2);
+      const metal = plate.finish === 'gilded' && texture(board(pixels / 2, (c) => {
+        c.fillRect(-1, -1, 2, 2);
         gild(c, plate, '#fff');
       }));
-      const made = { plate, front: texture(board(pixels, (c) => paint(c, plate))), back: texture(underside(plate, stamp)), metal: metal || noMetal, gloss: plate.coat === 'biscuit' ? 0.04 : { stoneware: 0.14, copper: 0.3 }[plate.material] ?? 1 };
+      const made = { plate, front: texture(board(pixels, (c) => paint(c, plate))), back: texture(underside(plate, stamp)), metal: metal || noMetal, gloss: plate.finish === 'biscuit' ? 0.04 : 1 };
       made.dispose = () => [made.front, made.back, metal].forEach((one) => one && gl.deleteTexture(one));
       return made;
     },

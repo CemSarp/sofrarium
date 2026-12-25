@@ -164,45 +164,14 @@ details p { padding: 0 40px 20px 0; color: var(--soft); max-width: 60ch; }
 .plain details p { margin: 0; }
 .plain .voice { margin-bottom: 8px; }
 
-/* What a friend sent */
-.letter { display: grid; justify-items: center; gap: 12px; width: min(100%, 560px); min-height: 100svh; margin: 0 auto; padding: 104px 20px 64px; align-content: start; text-align: center; }
+/* The page behind a link from the app */
+.letter { width: min(100%, 560px); min-height: 100svh; margin: 0 auto; padding: 104px 20px 64px; text-align: center; }
+.letter > div { display: grid; justify-items: center; gap: 16px; }
+.letter > div[hidden], .letter [hidden] { display: none; }
+.letter img { width: 100%; height: auto; margin-bottom: 24px; border-radius: 24px; }
 .letter h1 { font-size: clamp(32px, 8vw, 46px); }
-.letter h2 { justify-self: start; margin-top: 20px; font-size: 22px; }
-.letter > .dish { width: 176px; height: 176px; }
-.turning { width: min(100%, 380px); aspect-ratio: 1; cursor: grab; touch-action: pan-y; }
-.letter .verdict { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); }
-.letter blockquote { margin: 8px 0; padding: 20px 24px; border-radius: 16px; background: var(--surface); color: var(--ink); text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
-.mark { flex: none; min-width: 42px; padding: 5px 9px; border: 1.5px solid var(--cobalt); border-radius: 9px; color: var(--cobalt); font: 700 15px/1.2 var(--slab); text-align: center; font-variant-numeric: tabular-nums; }
-.dish { width: 64px; height: 64px; flex: none; }
-.rows { width: 100%; margin: 12px 0; padding: 0; list-style: none; text-align: left; }
-.rows li { position: relative; display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 0; }
-.rows li + li { border-top: 2px dashed var(--line); }
-.rows li > span:not(.mark) { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
-.rows .note { white-space: pre-line; }
-.rows small { color: var(--soft); font-size: 15px; }
-.row-link { position: absolute; inset: 0; }
-.door { display: grid; justify-items: center; gap: 14px; width: 100%; margin-top: 16px; padding-top: 24px; border-top: 2px dashed var(--line); }
-.letter a.quiet { display: inline-flex; align-items: center; text-decoration: none; }
+.letter .elsewhere { font-weight: 600; }
 .soft { color: var(--soft); }
-.has-plus { display: inline-flex; align-items: center; gap: 8px; color: var(--cobalt); font: 700 16px/1.2 var(--slab); }
-.has-plus::before { content: "+"; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--cobalt); color: var(--on-cobalt); font: 700 17px/1 system-ui, sans-serif; }
-
-/* Free or Plus */
-.versus { width: 100%; margin: 32px 0 36px; border-collapse: collapse; }
-.versus thead th { padding: 0 0 10px; font-weight: 500; font-size: 15px; color: var(--soft); text-align: center; }
-.versus thead th:first-child { text-align: left; font: 700 23px/1.2 var(--slab); color: var(--ink); }
-.versus thead th:last-child { color: var(--cobalt); }
-.versus tbody tr { border-top: 2px dashed var(--line); }
-.versus tbody th { padding: 16px 12px 16px 0; text-align: left; font-weight: 600; }
-.versus small { display: block; font-size: 15px; line-height: 1.4; font-weight: 400; color: var(--soft); }
-.versus small + small { margin-top: 4px; font-weight: 500; color: var(--ink); }
-.versus td { width: 84px; text-align: center; }
-.versus svg { display: block; width: 32px; height: 32px; margin: 0 auto; fill: none; stroke: var(--cobalt); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.versus .full .shape, .versus .some .dot { fill: var(--cobalt); stroke: none; }
-.versus .full .tick { stroke: var(--on-cobalt); stroke-width: 3; }
-.versus .none .shape { stroke: var(--soft); stroke-dasharray: 4 4; }
-.plain .phone { margin: 32px auto; }
-.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (max-width: 1023px) {
   .hero { display: flex; flex-direction: column; align-items: stretch; min-height: 0; padding: 88px var(--edge) 24px; gap: 0; }
@@ -215,8 +184,6 @@ details p { padding: 0 40px 20px 0; color: var(--soft); max-width: 60ch; }
 }
 @media (max-width: 799px) {
   .top .link { display: none; }
-  .versus td { width: 60px; }
-  .versus thead th:first-child { font-size: 20px; }
   .bench { display: block; }
   .stand { z-index: 1; height: auto; margin: 0 calc(-1 * var(--edge)); padding: 12px 0 16px; background: var(--ground); }
   #workshop { width: min(72vw, 40svh); }

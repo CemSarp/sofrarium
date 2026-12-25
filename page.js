@@ -4,7 +4,6 @@ import { cuisines, drawings } from './art.js';
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const text = JSON.parse($('#text').textContent);
-const isDark = matchMedia('(prefers-color-scheme: dark)');
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const ease = (t) => t * t * (3 - 2 * t);
 /** Vertical view that keeps a width in the picture when the canvas is narrow. */
@@ -66,7 +65,7 @@ function setTable() {
   if (!studio) {
     const c = canvas.getContext('2d');
     canvas.width = canvas.height = 1200;
-    c.save(); c.translate(600, 600); c.clip(new Path2D(scallop(32, 590))); c.drawImage(cloth(isDark.matches), -600, -600, 1200, 1200); c.restore();
+    c.save(); c.translate(600, 600); c.clip(new Path2D(scallop(32, 590))); c.drawImage(cloth(), -600, -600, 1200, 1200); c.restore();
     spots.forEach((spot, i) => c.drawImage(picture(plates[i], 400), 600 + spot.x * 225 - 165, 600 + spot.z * 225 - 165, 330, 330));
     $('#another').addEventListener('click', () => say((chosen + 1) % plates.length));
     return;
@@ -77,7 +76,8 @@ function setTable() {
     y.target = 0;
     return { ...spots[i], y, skin: null, plate, delay: 0.25 + i * 0.07 };
   });
-  let linen = studio.texture(cloth(isDark.matches)), angle = 0, velocity = 0, goal = null, isHeld = false, scrolled = scrollY;
+  const linen = studio.texture(cloth());
+  let angle = 0, velocity = 0, goal = null, isHeld = false, scrolled = scrollY;
 
   const scene = new Scene(canvas, {
     eye: [0, 5.5, 5.6], to: [0, 0, 0.4], view: fit(33, 41),
@@ -106,12 +106,15 @@ function setTable() {
       const table = turnY(angle);
       studio.flat(studio.clothMesh, linen, chain(place(0, -0.05, 0, 2.6), table));
       const laid = seats.filter((seat) => seat.skin && (seat.delay <= 0 || isCalm.matches));
-      for (const { x, z, y } of laid) {
+      // Paintings stay upright for the person at the table, however far it has turned. The plate in the middle goes along,
+      // because it would seem to float above a cloth that moves under it.
+      const facing = ({ angle: place }) => turnY(place === null ? 0 : -angle);
+      for (const seat of laid) {
+        const { x, z, y } = seat;
         const lift = y.value;
-        studio.flat(studio.shadowMesh, studio.shadow, chain(table, place(x, -0.03, z), turnY(-angle), place(0.04 + lift * 0.2, 0, 0.05 + lift * 0.1, 1.25 * size)), Math.max(0, 1 - lift * 0.5));
+        studio.flat(studio.shadowMesh, studio.shadow, chain(table, place(x, -0.03, z), facing(seat), place(0.04 + lift * 0.2, 0, 0.05 + lift * 0.1, 1.25 * size)), Math.max(0, 1 - lift * 0.5));
       }
-      // Paintings stay upright for the person at the table, however far it has turned.
-      for (const { x, z, y, skin } of laid) studio.plate(skin, chain(table, place(x, y.value + 0.04, z, size), turnY(-angle)));
+      for (const seat of laid) studio.plate(seat.skin, chain(table, place(seat.x, seat.y.value + 0.04, seat.z, size), facing(seat)));
     },
   });
 
@@ -144,7 +147,6 @@ function setTable() {
     angle += by * 0.0011;
     scene.wake();
   }, { passive: true });
-  isDark.addEventListener('change', () => { linen = studio.texture(cloth(isDark.matches)); scene.wake(); });
 }
 
 // MARK: From clay to gold
