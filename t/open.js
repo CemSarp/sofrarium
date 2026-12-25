@@ -3,13 +3,14 @@
 import { Rig, Scene, design, draggable, finishes, glazes, picture, studio } from '../plate.js';
 import { fetchLetter, isShort } from './cloud.js';
 import { read } from './message.js';
+import { fill } from './words.js';
 
 const texts = JSON.parse(document.querySelector('#text').textContent), main = document.querySelector('main'), root = new URL('..', import.meta.url).href;
 /** `code` is what the button hands to the app: everything, once it is here, so that older versions understand it. */
 let language = navigator.languages.map((one) => one.slice(0, 2)).find((one) => texts[one]) ?? 'en', message, problem, code;
 const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent), isPhone = isApple && navigator.maxTouchPoints > 1;
 
-const say = (key, values = {}) => texts[language][key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
+const say = (key, values = {}) => fill(texts[language][key], values, texts[language].one);
 const day = (seconds) => new Date(seconds * 1000).toLocaleDateString(language, { dateStyle: 'long' });
 const score = (rating) => rating.toLocaleString(language, { minimumFractionDigits: 1 });
 const about = ({ city, cuisine }) => [city, cuisine !== 'other' && texts[language].cuisines[cuisine]].filter(Boolean).join(' · ');
