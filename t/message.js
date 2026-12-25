@@ -1,12 +1,12 @@
-// Reads and writes the links the app sends: #1/<base64url(deflate(json))>, as in TasteCode.swift.
+// Reads the links the app sends: #2/<base64url(deflate(json))>, as in TasteCode.swift.
 // scripts/site/check.mjs holds the two against each other. Links come from anyone, so sizes are
 // capped, every field is bounded, and the page only ever shows them as text.
 
 import { bands, cuisines, drawings, layouts, lobeChoices, ornaments, shapes } from '../art.js';
 import { fold } from '../plate.js';
 
-const VERSION = 1, MAX_TEXT = 65_536, MAX_JSON = 524_288;
-const names = { t: 'card', h: 'challenge', b: 'table', l: 'list', w: 'poll', p: 'plate' };
+const VERSION = 2, MAX_TEXT = 65_536, MAX_JSON = 524_288;
+const names = { t: 'card', h: 'challenge', b: 'table', l: 'list', w: 'poll', p: 'plate', s: 'hamper', k: 'ticket' };
 
 const text = (value, limit = 80) => (typeof value === 'string' ? value.trim().slice(0, limit) : '');
 const number = (value, low, high, other = low) => (Number.isFinite(value) ? Math.min(high, Math.max(low, value)) : other);
@@ -53,6 +53,12 @@ const look = (raw) => (raw && typeof raw === 'object' ? {
   motif: oneOf(raw.d, Object.keys(drawings.classic)), drawings: oneOf(raw.k, Object.keys(drawings), 'classic'), sketch: typeof raw.x === 'string' ? sketch(raw.x) : null,
 } : null);
 
+/** One visit of somebody who sent a whole restaurant. */
+const evening = (raw) => ({
+  date: date(raw?.date), rating: stars(raw?.rating) ?? 3, note: text(raw?.note, 4_000), look: look(raw?.look),
+  dishes: array(raw?.dishes, 12).map((dish) => ({ name: text(dish?.name), rating: stars(dish?.rating) })).filter((dish) => dish.name),
+});
+
 const readers = {
   plate: (raw) => ({
     from: text(raw.n, 40), place: place(raw.p), date: date(raw.d), rating: stars(raw.r) ?? 3, finish: number(raw.f, 0, 3), look: look(raw.l), note: text(raw.t, 600),
@@ -61,7 +67,7 @@ const readers = {
   poll: (raw) => {
     const choices = array(raw.p, 4).map(place);
     return {
-      raw, from: text(raw.n, 40), day: date(raw.d), choices,
+      from: text(raw.n, 40), day: date(raw.d), choices,
       votes: array(raw.v, 50).map((vote) => ({ name: text(vote?.n, 40), choice: vote?.v })).filter((vote) => vote.name && choices[vote.choice]),
     };
   },
@@ -81,10 +87,24 @@ const readers = {
   }),
   table: (raw) => ({ from: text(raw.n, 40), place: place(raw.p), date: date(raw.d) }),
   challenge: (raw) => ({ from: text(raw.n, 40) }),
+  hamper: (raw) => {
+    const stops = array(raw.s, 500).map((stop) => {
+      const visits = array(stop?.v, 100).map(evening), sum = visits.reduce((all, one) => all + one.rating, 0);
+      return { ...place(stop?.p), visits, rating: stars(sum / visits.length), finish: 2, look: visits[0]?.look ?? null };
+    }).filter((one) => one.name);
+    const lists = array(raw.l, 50).map((list) => readers.list(Object(list))).filter((list) => list.title), seen = new Set();
+    const places = [...stops, ...lists.flatMap((list) => list.places)].filter((one) => !seen.has(keyOf(one)) && seen.add(keyOf(one)));
+    return { from: text(raw.f?.n, 40), words: text(raw.w, 280), places, lists: lists.map((list) => list.title) };
+  },
+  ticket: (raw) => ({
+    from: text(raw.f?.n, 40), words: text(raw.w, 280), title: text(raw.n), count: number(raw.p, 0, 99_999), visits: number(raw.v, 0, 9_999), photos: number(raw.h, 0, 999),
+    lists: number(raw.l, 0, 99), until: date(raw.d), places: array(raw.s, 3).map((one) => ({ ...place(one), rating: null, finish: 0, look: null })).filter((one) => one.name),
+  }),
 };
 const isWhole = {
   plate: (it) => it.place.name, table: (it) => it.place.name, list: (it) => it.title,
   poll: (it) => it.choices.length > 1 && it.choices.every((one) => one.name), card: () => true, challenge: () => true,
+  hamper: (it) => it.places.length || it.lists.length, ticket: (it) => it.count || it.lists,
 };
 
 async function through(stream, bytes, limit) {
@@ -111,12 +131,4 @@ export async function read(hash) {
     if (!message.from || !isWhole[kind](message)) throw new Error('damaged');
     return message;
   } catch { throw new Error('damaged'); }
-}
-
-/** The poll with one more plate on it, as a new link. Voting again moves the plate. */
-export async function vote(poll, { choice, voter, name, now = Date.now() }) {
-  const votes = array(poll.raw.v, 50).filter((one) => String(one?.i).toUpperCase() !== voter.toUpperCase());
-  const w = { ...poll.raw, v: [...votes, { i: voter, n: name.trim().slice(0, 40), v: choice, t: Math.floor(now / 1000) }] };
-  const packed = await through(new CompressionStream('deflate-raw'), new TextEncoder().encode(JSON.stringify({ w })), MAX_JSON);
-  return `#${VERSION}/${btoa(Array.from(packed, (byte) => String.fromCharCode(byte)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
 }

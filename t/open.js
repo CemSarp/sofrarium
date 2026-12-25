@@ -1,10 +1,12 @@
-// Shows what a friend sent, for people without the app. What was sent stands behind the # of the
-// address, which browsers keep to themselves, so it never reaches a server.
+// Shows what a friend sent, for people without the app. What was sent stands behind the # of the address, or waits
+// sealed in iCloud with its key behind the #. Browsers keep that part to themselves, so no server can read it.
 import { Rig, Scene, design, draggable, finishes, glazes, picture, studio } from '../plate.js';
-import { read, vote } from './message.js';
+import { fetchLetter, isShort } from './cloud.js';
+import { read } from './message.js';
 
-const texts = JSON.parse(document.querySelector('#text').textContent), main = document.querySelector('main');
-let language = navigator.languages.map((one) => one.slice(0, 2)).find((one) => texts[one]) ?? 'en', message, problem;
+const texts = JSON.parse(document.querySelector('#text').textContent), main = document.querySelector('main'), root = new URL('..', import.meta.url).href;
+/** `code` is what the button hands to the app: everything, once it is here, so that older versions understand it. */
+let language = navigator.languages.map((one) => one.slice(0, 2)).find((one) => texts[one]) ?? 'en', message, problem, code;
 const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent), isPhone = isApple && navigator.maxTouchPoints > 1;
 
 const say = (key, values = {}) => texts[language][key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
@@ -30,9 +32,9 @@ const link = (href, label, className) => make('a', { href, className, textConten
 
 /** The way into the app on an iPhone, and what the app is everywhere else. */
 function door(label = say('open')) {
-  const home = language === 'tr' ? '../tr/' : '../';
+  const home = language === 'tr' ? `${root}tr/` : root;
   return make('div', { className: 'door' },
-    isPhone ? link(`sofrarium://t/${location.hash.slice(1)}`, label, 'button') : null,
+    isPhone ? link(`sofrarium://t/${code.slice(1)}`, label, 'button') : null,
     make('p', { className: 'soft' }, `${say('app')} `, texts.store ? link(texts.store, say('store')) : link(home, say('more'))));
 }
 
@@ -69,57 +71,46 @@ const views = {
     ];
   },
   challenge: ({ from }) => [make('h1', { textContent: say('challengeFrom', { from }) }), make('p', { className: 'voice', textContent: say('challengeAbout') }), door()],
+  hamper({ from, words, places, lists }) {
+    const [only] = places, isOne = places.length === 1 && !lists.length;
+    return [
+      isOne ? small(only, only.rating, only.finish, only.look) : null, make('p', { className: 'soft', textContent: say('sentBy', { from }) }),
+      make('h1', { textContent: isOne ? only.name : lists.length === 1 ? lists[0] : say('places', { count: places.length.toLocaleString(language) }) }),
+      isOne && about(only) ? make('p', { className: 'soft', textContent: about(only) }) : null, lists.length > 1 ? make('p', { className: 'soft', textContent: lists.join(', ') }) : null,
+      words ? make('blockquote', { className: 'voice', textContent: words }) : null,
+      isOne ? evenings(only.visits) : rows(places), door(say('addThese')), isOne ? link(mapOf(only), say('map'), 'quiet') : null,
+    ];
+  },
+  ticket({ from, words, title, count, visits, photos, lists, until, places }) {
+    return [
+      make('p', { className: 'soft', textContent: say('sentBy', { from }) }), make('h1', { textContent: title || say(lists ? 'lists' : 'places', { count: (lists || count).toLocaleString(language) }) }),
+      words ? make('blockquote', { className: 'voice', textContent: words }) : null, rows(places),
+      make('p', { className: 'voice', textContent: say('waiting', { visits: visits.toLocaleString(language), photos: photos.toLocaleString(language), date: day(until) }) }), door(say('addThese')),
+    ];
+  },
   poll,
 };
+
+const evenings = (visits) => (visits.length ? make('ul', { className: 'rows' }, ...visits.slice(0, 20).map(({ date, rating, note, dishes }) => make('li', {},
+  make('span', {}, make('strong', { textContent: day(date) }), note ? make('span', { className: 'note', textContent: note }) : null, dishes.length ? make('small', { textContent: dishes.map((dish) => dish.name).join(', ') }) : null), mark(rating)))) : null);
 
 const rows = (places) => make('ul', { className: 'rows' }, ...places.map((place) => make('li', {},
   link(mapOf(place), '', 'row-link'), small(place, place.rating, place.finish, place.look),
   make('span', {}, make('strong', { textContent: place.name }), make('small', { textContent: about(place) })), mark(place.rating))));
 
+/** Votes happen in the app. Links to one are only out there from older versions, and from Messages. */
 function poll({ from, day: evening, choices, votes }) {
-  const isOver = Date.now() / 1000 > evening + 2 * 86_400;
-  const cast = mine('voter') && message.raw.v?.find((one) => one?.i === mine('voter'))?.v;
-  const form = make('form', { className: 'ballot' },
-    ...choices.map((place, index) => {
-      const voters = votes.filter((one) => one.choice === index).map((one) => one.name);
-      return make('label', { className: 'choice' },
-        make('input', { type: 'radio', name: 'choice', value: index, required: true, disabled: isOver, checked: index === cast }), small(place, 4.5, 2),
-        make('span', {}, make('strong', { textContent: place.name }), make('small', { textContent: about(place) }), voters.length ? make('small', { className: 'voters', textContent: voters.join(', ') }) : null),
-        voters.length ? make('span', { className: 'count', textContent: voters.length.toLocaleString(language) }) : null);
-    }),
-    isOver ? null : make('label', { className: 'field' }, say('yourName'), make('input', { type: 'text', name: 'who', maxLength: 40, required: true, autocomplete: 'given-name', value: mine('name') ?? '' })),
-    isOver ? make('p', { className: 'soft', textContent: say('pollOver') }) : make('button', { className: choices[cast] ? 'quiet' : 'button', textContent: say(choices[cast] ? 'movePlate' : 'putPlate') }));
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const name = form.elements.who.value.trim();
-    if (!name) return form.elements.who.focus();
-    // Kept on this phone only, so that changing one's mind moves the plate instead of adding one.
-    const voter = mine('voter') ?? crypto.randomUUID().toUpperCase();
-    mine('voter', voter);
-    mine('name', name);
-    history.replaceState(null, '', await vote(message, { choice: Number(form.elements.choice.value), voter, name }));
-    message = await read(location.hash);
-    show();
-    main.querySelector('.sent').scrollIntoView({ block: 'center' });
-    main.querySelector('.sent button').focus({ preventScroll: true });
-  });
-  const send = make('button', { type: 'button', className: 'button', textContent: say('sendBack') });
-  send.addEventListener('click', async () => {
-    const url = location.href;
-    if (navigator.share) return navigator.share({ url }).catch(() => {});
-    await navigator.clipboard.writeText(url);
-    send.textContent = say('copied');
-  });
   return [
-    make('h1', { textContent: say('pollTitle') }), make('p', { className: 'voice', textContent: say('pollFrom', { from }) }), make('p', { className: 'soft', textContent: day(evening) }), form,
-    choices[cast] && !isOver ? make('div', { className: 'sent', role: 'status' }, make('p', { className: 'voice', textContent: say('plateDown') }), send) : null, door(),
+    make('h1', { textContent: say('pollTitle') }), make('p', { className: 'voice', textContent: say('pollFrom', { from }) }), make('p', { className: 'soft', textContent: day(evening) }),
+    make('ul', { className: 'rows' }, ...choices.map((place, index) => {
+      const voters = votes.filter((one) => one.choice === index).map((one) => one.name);
+      return make('li', {}, small(place, 4.5, 2), make('span', {}, make('strong', { textContent: place.name }), make('small', { textContent: voters.join(', ') || about(place) })), voters.length ? make('span', { className: 'mark', textContent: voters.length.toLocaleString(language) }) : null);
+    })), door(say('putPlate')),
   ];
 }
 
-/** Two words this browser remembers for votes. Private windows may forget them. */
-function mine(key, value) {
-  try { return value === undefined ? localStorage.getItem(`sofrarium.${key}`) : localStorage.setItem(`sofrarium.${key}`, value); } catch { return null; }
-}
+/** What to say when there is nothing to show. */
+const problems = { tooNew: ['tooNew', 'tooNewAbout'], inApp: ['inApp', 'inAppAbout'], gone: ['gone', 'goneAbout'], offline: ['offline', 'offlineAbout'] };
 
 /** The plate in the hand, as in the app. */
 function setTurning(canvas, plate) {
@@ -135,7 +126,7 @@ function show() {
   document.documentElement.lang = language;
   document.querySelector('#language').textContent = texts[language].other;
   const content = problem
-    ? [make('h1', { textContent: say(problem === 'tooNew' ? 'tooNew' : 'damaged') }), make('p', { className: 'voice', textContent: say(problem === 'tooNew' ? 'tooNewAbout' : 'damagedAbout') }), door()]
+    ? [make('h1', { textContent: say((problems[problem] ?? ['damaged'])[0]) }), make('p', { className: 'voice', textContent: say((problems[problem] ?? ['', 'damagedAbout'])[1]) }), door()]
     : views[message.kind](message).filter(Boolean);
   main.className = `letter ${problem ? 'problem' : message.kind}`;
   main.replaceChildren(...content);
@@ -148,10 +139,14 @@ function show() {
 }
 
 async function open() {
-  if (location.hash.length < 2) return location.replace(language === 'tr' ? '../tr/' : '../');
-  [message, problem] = [null, null];
-  try { message = await read(location.hash); } catch (error) { problem = error.message; }
-  show();
+  const { hash } = location;
+  if (hash.length < 2) return location.replace(language === 'tr' ? `${root}tr/` : root);
+  [message, problem, code] = [null, null, hash];
+  try {
+    if (isShort(hash)) code = await fetchLetter(hash, texts.cloud);
+    message = await read(code);
+  } catch (error) { problem = error.message; }
+  if (hash === location.hash) show();
 }
 document.querySelector('#language').addEventListener('click', () => { language = language === 'tr' ? 'en' : 'tr'; show(); });
 addEventListener('hashchange', open);
